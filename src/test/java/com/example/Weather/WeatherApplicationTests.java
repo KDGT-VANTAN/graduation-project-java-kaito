@@ -1,10 +1,10 @@
-package com.example.Whether;
+package com.example.Weather;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class WhetherApplicationTests {
+class WeatherApplicationTests {
 
 	@Test
 	void contextLoads() {
