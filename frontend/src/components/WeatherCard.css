@@ -1,0 +1,100 @@
+/* 天気情報カード */
+.weather-card {
+  background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 32px;
+  color: white;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.weather-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.weather-location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.weather-main {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.weather-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+}
+
+.weather-info {
+  flex: 1;
+}
+
+.weather-temp {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+
+.weather-desc {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
+.weather-details {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.weather-indices {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.index-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.index-label {
+  font-size: 14px;
+  opacity: 0.9;
+}
+
+.index-bar {
+  height: 8px;
+  background-color: rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.index-fill {
+  height: 100%;
+  background-color: white;
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+/* レスポンシブデザイン */
+@media (max-width: 768px) {
+  .weather-main {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
