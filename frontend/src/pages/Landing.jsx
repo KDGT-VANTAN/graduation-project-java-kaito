@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Landing.css'
+import SignupModal from '../components/SignupModal'
 
 function Landing() {
   const navigate = useNavigate()
@@ -13,22 +14,17 @@ function Landing() {
     navigate('/home')
   }
 
-  const handleSignup = (e) => {
-    e.preventDefault()
-    // 新規登録処理（実装予定）
-    navigate('/home')
-  }
+  // handleSignup removed as it is handled by SignupModal
 
   return (
     <div className="landing-page">
-      {/* ヘッダー */}
-      <header className="landing-header">
+      <header className="header">
         <div className="container">
           <div className="header-content">
             <div className="logo">
               <svg width="40" height="40" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="16" fill="#FF6B9D"/>
-                <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white"/>
+                <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
+                <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
               </svg>
               <span className="logo-text">WeatherFashion</span>
             </div>
@@ -43,16 +39,16 @@ function Landing() {
             </div>
           </div>
         </div>
-      </header>
+      </header >
 
       {/* ヒーローセクション */}
-      <section className="hero">
+      < section className="hero" >
         <div className="container">
           <div className="hero-content">
             <h1 className="hero-title">WeatherFashion</h1>
             <p className="hero-subtitle">天気に合わせたおしゃれなコーデが見つかる</p>
             <p className="hero-description">
-              天気予報と服装投稿が一つになった、新しいファッションコミュニティ。<br/>
+              天気予報と服装投稿が一つになった、新しいファッションコミュニティ。<br />
               毎朝のコーデ選びがもっと簡単に、もっと楽しく。
             </p>
             <div className="hero-cta">
@@ -83,10 +79,10 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </section >
 
       {/* こんな人におすすめセクション */}
-      <section className="situation" id="situation">
+      < section className="situation" id="situation" >
         <div className="container">
           <div className="section-header">
             <h2 className="section-title">こんな人におすすめ</h2>
@@ -95,7 +91,7 @@ function Landing() {
           <p className="situation-intro">
             洋服はたくさん持っているはずなのに、今日も着ていく服がない...
           </p>
-          
+
           <div className="situation-items">
             {/* 状況1 */}
             <div className="situation-item">
@@ -211,10 +207,10 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </section >
 
       {/* 機能セクション */}
-      <section className="features" id="features">
+      < section className="features" id="features" >
         <div className="container">
           <div className="section-header">
             <h2 className="section-title">アプリの特徴</h2>
@@ -259,10 +255,10 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </section >
 
       {/* 使い方セクション */}
-      <section className="how-it-works" id="how-it-works">
+      < section className="how-it-works" id="how-it-works" >
         <div className="container">
           <div className="section-header">
             <h2 className="section-title">使い方</h2>
@@ -313,10 +309,10 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </section >
 
       {/* CTAセクション */}
-      <section className="cta-section">
+      < section className="cta-section" >
         <div className="container">
           <div className="cta-content">
             <h2 className="cta-title">今すぐ始めませんか？</h2>
@@ -336,17 +332,17 @@ function Landing() {
             </div>
           </div>
         </div>
-      </section>
+      </section >
 
       {/* フッター */}
-      <footer className="footer">
+      < footer className="footer" >
         <div className="container">
           <div className="footer-content">
             <div className="footer-brand">
               <div className="logo">
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="16" cy="16" r="16" fill="#FF6B9D"/>
-                  <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white"/>
+                  <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
+                  <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
                 </svg>
                 <span className="logo-text">WeatherFashion</span>
               </div>
@@ -376,11 +372,12 @@ function Landing() {
             <p>&copy; 2024 WeatherFashion. All rights reserved.</p>
           </div>
         </div>
-      </footer>
+      </footer >
 
       {/* ログインモーダル */}
       {loginModalOpen && (
         <div className="modal active">
+          {/* ... existing login modal content ... */}
           <div className="modal-content">
             <button className="modal-close" onClick={() => setLoginModalOpen(false)}>
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -408,42 +405,15 @@ function Landing() {
         </div>
       )}
 
-      {/* 新規登録モーダル */}
-      {signupModalOpen && (
-        <div className="modal active">
-          <div className="modal-content">
-            <button className="modal-close" onClick={() => setSignupModalOpen(false)}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <h2 className="modal-title">新規登録</h2>
-            <form className="modal-form" onSubmit={handleSignup}>
-              <div className="form-group">
-                <label className="form-label">ユーザー名</label>
-                <input type="text" className="form-input" placeholder="ユーザー名を入力" required />
-              </div>
-              <div className="form-group">
-                <label className="form-label">メールアドレス</label>
-                <input type="email" className="form-input" placeholder="example@email.com" required />
-              </div>
-              <div className="form-group">
-                <label className="form-label">パスワード</label>
-                <input type="password" className="form-input" placeholder="パスワードを入力" required />
-              </div>
-              <button type="submit" className="btn-primary-full">新規登録</button>
-            </form>
-            <div className="modal-footer">
-              <p>既にアカウントをお持ちの方は <a href="#" onClick={(e) => { e.preventDefault(); setSignupModalOpen(false); setLoginModalOpen(true); }}>ログイン</a></p>
-            </div>
-          </div>
-          <div className="modal-overlay" onClick={() => setSignupModalOpen(false)}></div>
-        </div>
-      )}
-    </div>
+      {/* 新規登録モーダル - Replaced with Component */}
+      <SignupModal
+        isOpen={signupModalOpen}
+        onClose={() => setSignupModalOpen(false)}
+      />
+    </div >
   )
 }
 
 export default Landing
+
 

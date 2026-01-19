@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import './Header.css'
+import SignupModal from './SignupModal'
 
 function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [sideMenuOpen, setSideMenuOpen] = useState(false)
+  const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
 
   const handleNavClick = (e, targetId) => {
     e.preventDefault()
@@ -19,8 +21,8 @@ function Header() {
       <header className="header">
         <div className="container">
           <div className="header-content">
-            <button 
-              className="hamburger left" 
+            <button
+              className="hamburger left"
               onClick={() => setSideMenuOpen(true)}
               aria-label="機能メニューを開く"
             >
@@ -30,8 +32,8 @@ function Header() {
             </button>
             <div className="logo">
               <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="16" fill="#FF6B9D"/>
-                <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white"/>
+                <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
+                <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
               </svg>
               <span className="logo-text">WeatherFashion</span>
             </div>
@@ -55,8 +57,8 @@ function Header() {
                 </svg>
               </button>
             </div>
-            <button 
-              className="hamburger" 
+            <button
+              className="hamburger"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="メニューを開く"
             >
@@ -73,13 +75,13 @@ function Header() {
             <div className="mobile-menu-header">
               <div className="logo">
                 <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="16" cy="16" r="16" fill="#FF6B9D"/>
-                  <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white"/>
+                  <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
+                  <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
                 </svg>
                 <span className="logo-text">WeatherFashion</span>
               </div>
-              <button 
-                className="mobile-menu-close" 
+              <button
+                className="mobile-menu-close"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="メニューを閉じる"
               >
@@ -129,7 +131,13 @@ function Header() {
                 </svg>
                 <span>ログイン</span>
               </button>
-              <button className="btn-secondary btn-full">
+              <button
+                className="btn-secondary btn-full"
+                onClick={() => {
+                  setMobileMenuOpen(false)
+                  setIsSignupModalOpen(true)
+                }}
+              >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
                   <circle cx="8.5" cy="7" r="4"></circle>
@@ -147,11 +155,15 @@ function Header() {
             </div>
           </div>
         </div>
-        <div 
+        <div
           className={`mobile-menu-overlay ${mobileMenuOpen ? 'active' : ''}`}
           onClick={() => setMobileMenuOpen(false)}
         ></div>
       </header>
+      <SignupModal
+        isOpen={isSignupModalOpen}
+        onClose={() => setIsSignupModalOpen(false)}
+      />
     </>
   )
 }
