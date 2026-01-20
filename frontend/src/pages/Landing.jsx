@@ -2,15 +2,15 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import './Landing.css'
 import SignupModal from '../components/SignupModal'
+import LoginModal from '../components/LoginModal'
 
 function Landing() {
   const navigate = useNavigate()
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [signupModalOpen, setSignupModalOpen] = useState(false)
 
-  const handleLogin = (e) => {
-    e.preventDefault()
-    // ログイン処理（実装予定）
+  const handleLoginSuccess = (response) => {
+    // ログイン成功後、ホームページに遷移
     navigate('/home')
   }
 
@@ -374,36 +374,12 @@ function Landing() {
         </div>
       </footer >
 
-      {/* ログインモーダル */}
-      {loginModalOpen && (
-        <div className="modal active">
-          {/* ... existing login modal content ... */}
-          <div className="modal-content">
-            <button className="modal-close" onClick={() => setLoginModalOpen(false)}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <line x1="18" y1="6" x2="6" y2="18"></line>
-                <line x1="6" y1="6" x2="18" y2="18"></line>
-              </svg>
-            </button>
-            <h2 className="modal-title">ログイン</h2>
-            <form className="modal-form" onSubmit={handleLogin}>
-              <div className="form-group">
-                <label className="form-label">メールアドレス</label>
-                <input type="email" className="form-input" placeholder="example@email.com" required />
-              </div>
-              <div className="form-group">
-                <label className="form-label">パスワード</label>
-                <input type="password" className="form-input" placeholder="パスワードを入力" required />
-              </div>
-              <button type="submit" className="btn-primary-full">ログイン</button>
-            </form>
-            <div className="modal-footer">
-              <p>アカウントをお持ちでない方は <a href="#" onClick={(e) => { e.preventDefault(); setLoginModalOpen(false); setSignupModalOpen(true); }}>新規登録</a></p>
-            </div>
-          </div>
-          <div className="modal-overlay" onClick={() => setLoginModalOpen(false)}></div>
-        </div>
-      )}
+      {/* ログインモーダル - LoginModalコンポーネントを使用 */}
+      <LoginModal
+        isOpen={loginModalOpen}
+        onClose={() => setLoginModalOpen(false)}
+        onLoginSuccess={handleLoginSuccess}
+      />
 
       {/* 新規登録モーダル - Replaced with Component */}
       <SignupModal
