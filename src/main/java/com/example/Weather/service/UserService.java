@@ -10,6 +10,8 @@ import com.example.Weather.dto.LoginResponse;
 import com.example.Weather.dto.UpdateUserRequest;
 import com.example.Weather.dto.UserResponse;
 import com.example.Weather.util.JwtUtil;
+import com.example.Weather.entity.UserLocation;
+import com.example.Weather.repository.UserLocationRepository;
 
 import java.time.LocalDateTime;
 
@@ -18,6 +20,8 @@ import java.time.LocalDateTime;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final UserLocationRepository userLocationRepository;
+    private final GeocodeService geocodeService;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil jwtUtil;
 
@@ -57,7 +61,7 @@ public class UserService {
         return new LoginResponse(token, user.getNickname(), user.getEmail());
     }
 
-    public UserResponse getUserById(Long userId) {
+    public UserResponse getUserById(@lombok.NonNull Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
 
@@ -73,7 +77,7 @@ public class UserService {
                 user.getCreatedAt());
     }
 
-    public UserResponse updateUser(Long userId, UpdateUserRequest request) {
+    public UserResponse updateUser(@lombok.NonNull Long userId, UpdateUserRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
 
@@ -92,6 +96,20 @@ public class UserService {
         }
         if (request.getLocation() != null) {
             user.setLocation(request.getLocation());
+
+            // 居住地の緯度経度を取得し、UserLocation テーブルに保存/更新
+            GeocodeService.GeocodeResult geocodeResult = geocodeService.geocode(request.getLocation());
+            if (geocodeResult != null) {
+                UserLocation primaryLoc = userLocationRepository.findByUserIdAndIsPrimaryTrue(userId)
+                        .orElse(new UserLocation());
+
+                primaryLoc.setUserId(userId);
+                primaryLoc.setName(request.getLocation() + " (自宅)");
+                primaryLoc.setLatitude(geocodeResult.getLat());
+                primaryLoc.setLongitude(geocodeResult.getLon());
+                primaryLoc.setIsPrimary(true);
+                userLocationRepository.save(primaryLoc);
+            }
         }
 
         user.setUpdatedAt(LocalDateTime.now());

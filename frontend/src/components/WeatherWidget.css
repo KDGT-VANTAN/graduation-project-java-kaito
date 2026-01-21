@@ -1,0 +1,363 @@
+.triple-weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.weather-widget {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    color: #2C3E50;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    min-width: 0;
+    position: relative;
+    /* オーバーレイの基準にする */
+    overflow: visible;
+    /* オーバーレイが見えるようにする */
+}
+
+.weather-widget:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+.weather-header-standalone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f8fafc;
+}
+
+.weather-header-standalone .card-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #34495e;
+    letter-spacing: 0.5px;
+}
+
+.fav-cycle-btn-inline {
+    position: absolute;
+    right: 28px;
+    background: #FF6B9D;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(255, 107, 157, 0.3);
+    z-index: 5;
+}
+
+.manage-mini-btn {
+    position: absolute;
+    right: 0;
+    background: none;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+}
+
+.manage-mini-btn:hover {
+    opacity: 1;
+}
+
+.placeholder-widget {
+    background: rgba(248, 250, 252, 0.7);
+    border-style: dashed;
+    border-color: #cbd5e1;
+    min-height: 250px;
+}
+
+.placeholder-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.placeholder-content p {
+    font-size: 13px;
+    color: #94A3B8;
+    font-weight: 700;
+}
+
+.btn-setup {
+    background: #FF6B9D;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-setup:hover {
+    background: #FF4F81;
+}
+
+.btn-setup:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.quick-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 200px;
+}
+
+.quick-add-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+.quick-add-input:focus {
+    border-color: #FF6B9D;
+}
+
+.quick-add-error {
+    color: #e74c3c;
+    font-size: 10px;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.link-btn-mini {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.weather-current {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.weather-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.temp-container {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.weather-temp {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    color: #2c3e50;
+    display: inline-block;
+}
+
+.weather-highlow {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.weather-highlow .high {
+    color: #FF6B9D;
+}
+
+.weather-highlow .low {
+    color: #4ECDC4;
+}
+
+.weather-img {
+    width: 48px;
+    height: auto;
+}
+
+.weather-details {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    text-align: right;
+}
+
+.weather-forecast {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.forecast-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 4px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+}
+
+.forecast-date {
+    font-size: 11px;
+    font-weight: 600;
+    color: #95A5A6;
+}
+
+.forecast-img {
+    width: 28px;
+    height: auto;
+}
+
+.forecast-temps {
+    display: flex;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.temp-max {
+    color: #FF6B9D;
+}
+
+.temp-min {
+    color: #4ECDC4;
+}
+
+.location-manager-overlay {
+    position: absolute;
+    top: 50px;
+    left: 10px;
+    right: 10px;
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid rgba(255, 107, 157, 0.3);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    max-height: 220px;
+    display: flex;
+    flex-direction: column;
+}
+
+.manager-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.manager-header h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.add-loc-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.add-loc-form input {
+    flex: 1;
+    padding: 6px 10px;
+    border: 1px solid #E2E8F0;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.add-loc-form button {
+    padding: 4px 10px;
+    background: #FF6B9D;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.managed-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 4px;
+    /* スクロールバー用の余白 */
+}
+
+/* スクロールバーのカスタマイズ */
+.managed-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.managed-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.managed-list::-webkit-scrollbar-thumb {
+    background: #FF6B9D;
+    border-radius: 10px;
+}
+
+
+.managed-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    background: #F8FAFC;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.managed-item button {
+    background: none;
+    border: none;
+    color: #E74C3C;
+    font-size: 11px;
+    cursor: pointer;
+}

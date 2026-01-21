@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import Header from '../components/Header'
-import WeatherCard from '../components/WeatherCard'
+import WeatherWidget from '../components/WeatherWidget'
 import PostCard from '../components/PostCard'
 import SideMenu from '../components/SideMenu'
 import './Home.css'
@@ -87,7 +87,7 @@ function Home() {
     const sections = ['home', 'post-section', 'search-section', 'profile-section']
     const scrollPos = window.scrollY + 120
     let current = 'home'
-    
+
     sections.forEach(sectionId => {
       const section = document.getElementById(sectionId)
       if (section && section.offsetTop <= scrollPos) {
@@ -102,8 +102,28 @@ function Home() {
     })
   }
 
+  const [location, setLocation] = useState({ lat: 35.6812, lon: 139.7671, name: '東京駅（デフォルト）' })
+
   useEffect(() => {
     window.addEventListener('scroll', handleScroll)
+
+    // 現在地の取得
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocation({
+            lat: position.coords.latitude,
+            lon: position.coords.longitude,
+            name: '現在地付近'
+          })
+        },
+        (error) => {
+          console.error('Geolocation error:', error)
+          // エラー時はデフォルト（東京駅）のまま
+        }
+      )
+    }
+
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
@@ -156,8 +176,12 @@ function Home() {
       {/* メインコンテンツ */}
       <main className="main" id="home">
         <div className="container">
-          {/* 天気情報カード */}
-          <WeatherCard />
+          {/* 天気情報 3カラムセクション */}
+          <section className="triple-weather-grid">
+            <WeatherWidget role="gps" lat={location.lat} lon={location.lon} locationName={location.name} />
+            <WeatherWidget role="home" lat={location.lat} lon={location.lon} locationName={location.name} />
+            <WeatherWidget role="fav" lat={location.lat} lon={location.lon} locationName={location.name} />
+          </section>
 
           {/* フィルター */}
           <section className="filters">
@@ -315,78 +339,6 @@ function Home() {
             </div>
           </section>
 
-          {/* プロフィールセクション */}
-          <section className="panel-section" id="profile-section">
-            <div className="section-header-inline">
-              <div>
-                <p className="section-kicker">Profile</p>
-                <h2>あなたのクローゼットと投稿</h2>
-              </div>
-              <div className="section-actions">
-                <button className="btn-secondary-large ghost" id="editProfile">プロフィール編集</button>
-              </div>
-            </div>
-            <div className="profile-grid">
-              <div className="card card-solid profile-card">
-                <div className="profile-header">
-                  <div className="avatar large">M</div>
-                  <div>
-                    <h3 className="profile-name">みさき</h3>
-                    <p className="profile-meta">東京 / 20歳 / 大学生</p>
-                    <div className="profile-tags">
-                      <span className="tag soft">カジュアル</span>
-                      <span className="tag soft">フェミニン</span>
-                      <span className="tag soft">スニーカー派</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="profile-stats">
-                  <div className="stat-block">
-                    <div className="stat-number">128</div>
-                    <div className="stat-label">投稿</div>
-                  </div>
-                  <div className="stat-block">
-                    <div className="stat-number">2.1k</div>
-                    <div className="stat-label">いいね</div>
-                  </div>
-                  <div className="stat-block">
-                    <div className="stat-number">56</div>
-                    <div className="stat-label">フォロー</div>
-                  </div>
-                  <div className="stat-block">
-                    <div className="stat-number">72</div>
-                    <div className="stat-label">フォロワー</div>
-                  </div>
-                </div>
-                <div className="closet-preview">
-                  <div className="closet-item">👕</div>
-                  <div className="closet-item">🧥</div>
-                  <div className="closet-item">👖</div>
-                  <div className="closet-item">👗</div>
-                  <div className="closet-item">👟</div>
-                </div>
-              </div>
-              <div className="card card-ghost">
-                <div className="card-header-row">
-                  <h3 className="card-title">最近の投稿</h3>
-                  <button className="chip soft" onClick={() => setProfilePosts([...posts].sort(() => Math.random() - 0.5).slice(0, 6))}>
-                    更新
-                  </button>
-                </div>
-                <div className="profile-posts-grid">
-                  {profilePosts.map(post => (
-                    <div key={post.id} className="profile-post">
-                      <img src={post.image} alt={post.author} />
-                      <div className="profile-post-body">
-                        <strong>{post.author}のコーデ</strong>
-                        <div className="meta">{post.tags.join(' / ')} / {post.weather}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
         </div>
       </main>
 

@@ -245,6 +245,9 @@ function Account() {
                                     )}
                                 </form>
                             </div>
+
+                            {/* 登録地点マネージャー */}
+                            <LocationManager />
                         </div>
                     )}
                 </div>
@@ -253,4 +256,90 @@ function Account() {
     );
 }
 
+// 別コンポーネントとして抽出
+function LocationManager() {
+    const [locations, setLocations] = useState([]);
+    const [newLocationName, setNewLocationName] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    useEffect(() => {
+        loadLocations();
+    }, []);
+
+    const loadLocations = async () => {
+        try {
+            const data = await locationService.getLocations();
+            setLocations(data);
+        } catch (err) {
+            console.error('Failed to load locations:', err);
+        }
+    };
+
+    const handleAdd = async (e) => {
+        e.preventDefault();
+        if (!newLocationName.trim()) return;
+
+        setIsLoading(true);
+        setError('');
+        try {
+            await locationService.addLocation(newLocationName);
+            setNewLocationName('');
+            await loadLocations();
+        } catch (err) {
+            setError('地点の登録に失敗しました（住所が正しくない可能性があります）');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        try {
+            await locationService.deleteLocation(id);
+            await loadLocations();
+        } catch (err) {
+            console.error('Delete error:', err);
+        }
+    };
+
+    return (
+        <div className="account-card">
+            <h2 className="account-card-title">お気に入り地点の管理</h2>
+            <p className="account-card-desc">よく行く場所や、天気を知りたい場所を登録できます。</p>
+
+            <form className="location-add-form" onSubmit={handleAdd}>
+                <input
+                    type="text"
+                    className="account-input"
+                    placeholder="例: 大阪府, 札幌市..."
+                    value={newLocationName}
+                    onChange={(e) => setNewLocationName(e.target.value)}
+                    disabled={isLoading}
+                />
+                <button type="submit" className="account-edit-btn" disabled={isLoading || !newLocationName.trim()}>
+                    {isLoading ? '登録中...' : '追加'}
+                </button>
+            </form>
+            {error && <div className="account-error" style={{ marginTop: '10px' }}>{error}</div>}
+
+            <div className="location-list">
+                {locations.filter(l => !l.isPrimary).map(loc => (
+                    <div key={loc.id} className="location-item">
+                        <span className="location-item-name">{loc.name}</span>
+                        <button className="location-delete-btn" onClick={() => handleDelete(loc.id)}>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
+                            </svg>
+                        </button>
+                    </div>
+                ))}
+                {locations.filter(l => !l.isPrimary).length === 0 && (
+                    <p className="empty-msg">登録されている地点はありません。</p>
+                )}
+            </div>
+        </div>
+    );
+}
+
+import { locationService } from '../services/locationService';
 export default Account;
