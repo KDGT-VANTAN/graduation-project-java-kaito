@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { authService } from '../services/authService';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
+import { locationService } from '../services/locationService';
+import LocationMapPicker from '../components/LocationMapPicker';
 import './Account.css';
 
 function Account() {
@@ -11,8 +13,7 @@ function Account() {
         nickname: '',
         birthday: '',
         height: '',
-        gender: '',
-        location: ''
+        gender: ''
     });
     const [isLoading, setIsLoading] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -38,8 +39,7 @@ function Account() {
                 nickname: data.nickname || '',
                 birthday: data.birthday || '',
                 height: data.height || '',
-                gender: data.gender || '',
-                location: data.location || ''
+                gender: data.gender || ''
             });
         } catch (err) {
             console.error('Failed to load user info:', err);
@@ -68,8 +68,7 @@ function Account() {
                 nickname: formData.nickname || null,
                 birthday: formData.birthday || null,
                 height: formData.height ? parseInt(formData.height) : null,
-                gender: formData.gender || null,
-                location: formData.location || null
+                gender: formData.gender || null
             };
 
             const updated = await authService.updateUserProfile(updateData);
@@ -93,8 +92,7 @@ function Account() {
                 nickname: userInfo.nickname || '',
                 birthday: userInfo.birthday || '',
                 height: userInfo.height || '',
-                gender: userInfo.gender || '',
-                location: userInfo.location || ''
+                gender: userInfo.gender || ''
             });
         }
         setIsEditing(false);
@@ -210,18 +208,6 @@ function Account() {
                                             </select>
                                         </div>
 
-                                        <div className="account-form-group">
-                                            <label className="account-label">現在地</label>
-                                            <input
-                                                type="text"
-                                                name="location"
-                                                className="account-input"
-                                                value={formData.location}
-                                                onChange={handleChange}
-                                                disabled={!isEditing}
-                                                placeholder="例: 東京都"
-                                            />
-                                        </div>
                                     </div>
 
                                     {isEditing && (
@@ -246,6 +232,9 @@ function Account() {
                                 </form>
                             </div>
 
+                            {/* 自宅登録カード */}
+                            <HomeLocationCard />
+
                             {/* 登録地点マネージャー */}
                             <LocationManager />
                         </div>
@@ -256,15 +245,261 @@ function Account() {
     );
 }
 
+function HomeLocationCard() {
+    const [homeLocation, setHomeLocation] = useState(null);
+    const [inputValue, setInputValue] = useState('');
+    const [isLoading, setIsLoading] = useState(false);
+    const [error, setError] = useState('');
+    const [success, setSuccess] = useState('');
+    const [searchCandidates, setSearchCandidates] = useState([]);
+    const [showCandidates, setShowCandidates] = useState(false);
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [showMapPicker, setShowMapPicker] = useState(false);
+    const searchTimeoutRef = useRef(null);
+
+    useEffect(() => {
+        loadHomeLocation();
+        
+        return () => {
+            if (searchTimeoutRef.current) {
+                clearTimeout(searchTimeoutRef.current);
+            }
+        };
+    }, []);
+
+    const loadHomeLocation = async () => {
+        setIsLoading(true);
+        setError('');
+        setSuccess('');
+        try {
+            const data = await locationService.getLocations();
+            const primary = data.find(loc => loc.isPrimary);
+            setHomeLocation(primary || null);
+        } catch (err) {
+            console.error('Failed to load home location:', err);
+            setError('自宅情報の取得に失敗しました');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSearchCandidates = async (query) => {
+        if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current);
+        }
+
+        if (!query.trim()) {
+            setSearchCandidates([]);
+            setShowCandidates(false);
+            return;
+        }
+
+        setSearchLoading(true);
+        
+        searchTimeoutRef.current = setTimeout(async () => {
+            try {
+                const candidates = await locationService.searchCandidates(query);
+                setSearchCandidates(candidates);
+                setShowCandidates(candidates && candidates.length > 0);
+            } catch (err) {
+                console.error('Search error:', err);
+                setSearchCandidates([]);
+                setShowCandidates(false);
+            } finally {
+                setSearchLoading(false);
+            }
+        }, 300);
+    };
+
+    const handleSelectCandidate = (candidate) => {
+        setInputValue(candidate.displayName || candidate.formalAddress);
+        setSearchCandidates([]);
+        setShowCandidates(false);
+    };
+
+    const handleMapLocationSelect = async (mapData) => {
+        setShowMapPicker(false);
+        setIsLoading(true);
+        setError('');
+        setSuccess('');
+        
+        try {
+            const result = await locationService.addLocationByCoordinates(
+                mapData.lat, 
+                mapData.lon, 
+                mapData.address,
+                true
+            );
+            
+            setSuccess('地図から自宅を登録しました');
+            await loadHomeLocation();
+        } catch (err) {
+            console.error('Map location add error:', err);
+            setError(err.response?.data?.message || '自宅の登録に失敗しました');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (!inputValue.trim()) return;
+
+        setIsLoading(true);
+        setError('');
+        setSuccess('');
+        try {
+            await locationService.addLocation(inputValue.trim(), true);
+            setSuccess('自宅を登録しました');
+            setInputValue('');
+            setSearchCandidates([]);
+            setShowCandidates(false);
+            await loadHomeLocation();
+        } catch (err) {
+            console.error('Home register error:', err);
+            setError('自宅の登録に失敗しました（住所を確認してください）');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleDelete = async () => {
+        if (!homeLocation) return;
+        setIsLoading(true);
+        setError('');
+        setSuccess('');
+        try {
+            await locationService.deleteLocation(homeLocation.id);
+            setHomeLocation(null);
+            setSuccess('自宅登録を削除しました');
+        } catch (err) {
+            console.error('Home delete error:', err);
+            setError('自宅の削除に失敗しました');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const formattedHomeName = homeLocation?.formalAddress || homeLocation?.name;
+    const hasCoordinates = homeLocation?.latitude !== undefined && homeLocation?.latitude !== null
+        && homeLocation?.longitude !== undefined && homeLocation?.longitude !== null;
+
+    return (
+        <div className="account-card">
+            <div className="account-card-header">
+                <h2 className="account-card-title">自宅の登録</h2>
+                {homeLocation && (
+                    <button
+                        className="location-delete-btn"
+                        onClick={handleDelete}
+                        disabled={isLoading}
+                    >
+                        削除
+                    </button>
+                )}
+            </div>
+            <p className="account-card-desc">自宅を登録すると、天気取得の初期地点として利用できます。</p>
+
+            {error && <div className="account-error">{error}</div>}
+            {success && <div className="account-success">{success}</div>}
+
+            {homeLocation ? (
+                <div className="home-location-box">
+                    <div className="home-location-label">登録済みの自宅</div>
+                    <div className="home-location-value">{formattedHomeName}</div>
+                    {hasCoordinates && (
+                        <div className="home-location-meta">
+                            <span>緯度: {homeLocation.latitude.toFixed(4)}</span>
+                            <span>経度: {homeLocation.longitude.toFixed(4)}</span>
+                        </div>
+                    )}
+                </div>
+            ) : (
+                <p className="empty-msg">まだ自宅が登録されていません。</p>
+            )}
+
+            <form className="location-add-form" onSubmit={handleSubmit}>
+                <div className="location-search-container-account">
+                    <input
+                        type="text"
+                        className="account-input"
+                        placeholder="例: 東京都千代田区丸の内"
+                        value={inputValue}
+                        onChange={(e) => {
+                            setInputValue(e.target.value);
+                            handleSearchCandidates(e.target.value);
+                        }}
+                        disabled={isLoading}
+                        autoComplete="off"
+                    />
+                    {(showCandidates || searchLoading) && (
+                        <div className="search-candidates-dropdown-account">
+                            {searchLoading ? (
+                                <div className="candidate-item-account loading">
+                                    <div className="candidate-name">検索中...</div>
+                                </div>
+                            ) : searchCandidates.length > 0 ? (
+                                searchCandidates.map((candidate, idx) => (
+                                    <div 
+                                        key={idx} 
+                                        className="candidate-item-account"
+                                        onClick={() => handleSelectCandidate(candidate)}
+                                    >
+                                        <div className="candidate-name">{candidate.displayName}</div>
+                                        <div className="candidate-address">{candidate.formalAddress}</div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="candidate-item-account no-results">
+                                    <div className="candidate-name">見つかりません</div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+                <button type="submit" className="account-edit-btn" disabled={isLoading || !inputValue.trim()}>
+                    {isLoading ? '登録中...' : homeLocation ? '更新する' : '登録する'}
+                </button>
+            </form>
+            <div className="or-divider-account">または</div>
+            <button 
+                className="map-search-btn-account" 
+                onClick={() => setShowMapPicker(true)}
+                disabled={isLoading}
+            >
+                📍 地図から選択
+            </button>
+            
+            {showMapPicker && (
+                <LocationMapPicker
+                    onLocationSelect={handleMapLocationSelect}
+                    onClose={() => setShowMapPicker(false)}
+                />
+            )}
+        </div>
+    );
+}
+
 // 別コンポーネントとして抽出
 function LocationManager() {
     const [locations, setLocations] = useState([]);
     const [newLocationName, setNewLocationName] = useState('');
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
+    const [searchCandidates, setSearchCandidates] = useState([]);
+    const [showCandidates, setShowCandidates] = useState(false);
+    const [searchLoading, setSearchLoading] = useState(false);
+    const [showMapPicker, setShowMapPicker] = useState(false);
+    const searchTimeoutRef = useRef(null);
 
     useEffect(() => {
         loadLocations();
+        
+        return () => {
+            if (searchTimeoutRef.current) {
+                clearTimeout(searchTimeoutRef.current);
+            }
+        };
     }, []);
 
     const loadLocations = async () => {
@@ -273,6 +508,62 @@ function LocationManager() {
             setLocations(data);
         } catch (err) {
             console.error('Failed to load locations:', err);
+        }
+    };
+
+    const handleSearchCandidates = async (query) => {
+        if (searchTimeoutRef.current) {
+            clearTimeout(searchTimeoutRef.current);
+        }
+
+        if (!query.trim()) {
+            setSearchCandidates([]);
+            setShowCandidates(false);
+            return;
+        }
+
+        setSearchLoading(true);
+        
+        searchTimeoutRef.current = setTimeout(async () => {
+            try {
+                const candidates = await locationService.searchCandidates(query);
+                setSearchCandidates(candidates);
+                setShowCandidates(candidates && candidates.length > 0);
+            } catch (err) {
+                console.error('Search error:', err);
+                setSearchCandidates([]);
+                setShowCandidates(false);
+            } finally {
+                setSearchLoading(false);
+            }
+        }, 300);
+    };
+
+    const handleSelectCandidate = (candidate) => {
+        setNewLocationName(candidate.displayName || candidate.formalAddress);
+        setSearchCandidates([]);
+        setShowCandidates(false);
+    };
+
+    const handleMapLocationSelect = async (mapData) => {
+        setShowMapPicker(false);
+        setIsLoading(true);
+        setError('');
+        
+        try {
+            // 緯度経度と住所を直接送信
+            await locationService.addLocationByCoordinates(
+                mapData.lat, 
+                mapData.lon, 
+                mapData.address,
+                false // isPrimary
+            );
+            await loadLocations();
+        } catch (err) {
+            console.error('Map location add error:', err);
+            setError('地点の登録に失敗しました');
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -285,6 +576,8 @@ function LocationManager() {
         try {
             await locationService.addLocation(newLocationName);
             setNewLocationName('');
+            setSearchCandidates([]);
+            setShowCandidates(false);
             await loadLocations();
         } catch (err) {
             setError('地点の登録に失敗しました（住所が正しくない可能性があります）');
@@ -308,24 +601,84 @@ function LocationManager() {
             <p className="account-card-desc">よく行く場所や、天気を知りたい場所を登録できます。</p>
 
             <form className="location-add-form" onSubmit={handleAdd}>
-                <input
-                    type="text"
-                    className="account-input"
-                    placeholder="例: 大阪府, 札幌市..."
-                    value={newLocationName}
-                    onChange={(e) => setNewLocationName(e.target.value)}
-                    disabled={isLoading}
-                />
+                <div className="location-search-container-account">
+                    <input
+                        type="text"
+                        className="account-input"
+                        placeholder="例: 大阪府, 札幌市..."
+                        value={newLocationName}
+                        onChange={(e) => {
+                            setNewLocationName(e.target.value);
+                            handleSearchCandidates(e.target.value);
+                        }}
+                        disabled={isLoading}
+                        autoComplete="off"
+                    />
+                    {(showCandidates || searchLoading) && (
+                        <div className="search-candidates-dropdown-account">
+                            {searchLoading ? (
+                                <div className="candidate-item-account loading">
+                                    <div className="candidate-name">検索中...</div>
+                                </div>
+                            ) : searchCandidates.length > 0 ? (
+                                searchCandidates.map((candidate, idx) => (
+                                    <div 
+                                        key={idx} 
+                                        className="candidate-item-account"
+                                        onClick={() => handleSelectCandidate(candidate)}
+                                    >
+                                        <div className="candidate-name">{candidate.displayName}</div>
+                                        <div className="candidate-address">{candidate.formalAddress}</div>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="candidate-item-account no-results">
+                                    <div className="candidate-name">見つかりません</div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
                 <button type="submit" className="account-edit-btn" disabled={isLoading || !newLocationName.trim()}>
                     {isLoading ? '登録中...' : '追加'}
                 </button>
             </form>
+
+            <div className="or-divider-account">または</div>
+            <button 
+                className="map-search-btn-account" 
+                onClick={() => setShowMapPicker(true)}
+                disabled={isLoading}
+            >
+                📍 地図から選択
+            </button>
+
             {error && <div className="account-error" style={{ marginTop: '10px' }}>{error}</div>}
+
+            {locations.filter(l => !l.isPrimary).length > 0 && (
+                <div className="registered-locations-header">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+                        <circle cx="12" cy="7" r="4" />
+                    </svg>
+                    <span>登録済み地点 ({locations.filter(l => !l.isPrimary).length}件)</span>
+                </div>
+            )}
 
             <div className="location-list">
                 {locations.filter(l => !l.isPrimary).map(loc => (
-                    <div key={loc.id} className="location-item">
-                        <span className="location-item-name">{loc.name}</span>
+                    <div key={loc.id} className="location-item registered">
+                        <div className="location-item-content">
+                            <svg className="location-item-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/>
+                            </svg>
+                            <div className="location-item-info">
+                                <span className="location-item-name">{loc.formalAddress || loc.name}</span>
+                                {loc.formalAddress && loc.name !== loc.formalAddress && (
+                                    <span className="location-item-address">{loc.name}</span>
+                                )}
+                            </div>
+                        </div>
                         <button className="location-delete-btn" onClick={() => handleDelete(loc.id)}>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                 <path d="M3 6h18M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2" />
@@ -337,9 +690,14 @@ function LocationManager() {
                     <p className="empty-msg">登録されている地点はありません。</p>
                 )}
             </div>
+            
+            {showMapPicker && (
+                <LocationMapPicker
+                    onLocationSelect={handleMapLocationSelect}
+                    onClose={() => setShowMapPicker(false)}
+                />
+            )}
         </div>
     );
 }
-
-import { locationService } from '../services/locationService';
 export default Account;

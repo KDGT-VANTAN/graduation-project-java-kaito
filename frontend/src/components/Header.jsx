@@ -51,7 +51,7 @@ function Header() {
               <a href="#home" className="nav-link active" onClick={(e) => handleNavClick(e, 'home')}>ホーム</a>
               <a href="#post-section" className="nav-link" onClick={(e) => handleNavClick(e, 'post-section')}>投稿</a>
               <a href="#search-section" className="nav-link" onClick={(e) => handleNavClick(e, 'search-section')}>検索</a>
-              <a href="#profile-section" className="nav-link" onClick={(e) => handleNavClick(e, 'profile-section')}>プロフィール</a>
+
             </nav>
             <div className="header-actions">
               <button className="btn-icon">
@@ -148,13 +148,7 @@ function Header() {
                 </svg>
                 <span>検索</span>
               </a>
-              <a href="#profile-section" className="mobile-nav-link" onClick={(e) => handleNavClick(e, 'profile-section')}>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
-                <span>プロフィール</span>
-              </a>
+
             </nav>
             <div className="mobile-menu-divider"></div>
             <div className="mobile-menu-auth">

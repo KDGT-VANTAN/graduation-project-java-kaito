@@ -27,6 +27,8 @@ public class UserLocation {
 
     private Boolean isPrimary = false; // 居住地フラグ
 
+    private String formalAddress; // 正式な住所（確認用）
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 

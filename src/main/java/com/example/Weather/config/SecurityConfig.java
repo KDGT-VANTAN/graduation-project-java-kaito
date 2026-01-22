@@ -29,9 +29,11 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable()) // Stateless REST API
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/user/register", "/api/user/login").permitAll()
-                        .requestMatchers("/api/user/me", "/api/user/locations/**", "/api/weather/**").authenticated()
-                        .anyRequest().authenticated())
+                    .requestMatchers("/api/user/register", "/api/user/login").permitAll()
+                    // 地名検索と逆ジオコーディングは未ログインでも利用可
+                    .requestMatchers("/api/user/locations/search", "/api/user/locations/reverse").permitAll()
+                    .requestMatchers("/api/user/me", "/api/user/locations/**", "/api/weather/**").authenticated()
+                    .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

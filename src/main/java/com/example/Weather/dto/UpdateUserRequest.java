@@ -9,5 +9,4 @@ public class UpdateUserRequest {
     private LocalDate birthday;
     private Integer height;
     private String gender;
-    private String location;
 }

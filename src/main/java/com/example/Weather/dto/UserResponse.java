@@ -14,7 +14,6 @@ public class UserResponse {
     private LocalDate birthday;
     private Integer height;
     private String gender;
-    private String location;
     private String provider;
     private LocalDateTime createdAt;
 }

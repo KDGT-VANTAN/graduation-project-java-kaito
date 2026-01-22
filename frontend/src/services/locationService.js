@@ -18,12 +18,49 @@ export const locationService = {
         return response.data;
     },
 
-    addLocation: async (name) => {
-        const response = await axios.post(API_URL, { name }, getAuthHeaders());
+    addLocation: async (name, isPrimary = false) => {
+        const response = await axios.post(API_URL, { name, isPrimary }, getAuthHeaders());
+        return response.data;
+    },
+
+    // 緯度経度で直接地点を登録（マップから選択した場合）
+    addLocationByCoordinates: async (lat, lon, name, isPrimary = false) => {
+        const requestData = { 
+            name: name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+            latitude: lat,
+            longitude: lon,
+            isPrimary 
+        };
+        
+        const response = await axios.post(API_URL, requestData, getAuthHeaders());
         return response.data;
     },
 
     deleteLocation: async (id) => {
         await axios.delete(`${API_URL}/${id}`, getAuthHeaders());
+    },
+
+    searchCandidates: async (query) => {
+        try {
+            const response = await axios.get(`${API_URL}/search`, {
+                params: { query }
+            });
+            return response.data || [];
+        } catch (err) {
+            console.error('Search failed:', err);
+            return [];
+        }
+    },
+
+    reverseGeocode: async (lat, lon) => {
+        try {
+            const response = await axios.get(`${API_URL}/reverse`, {
+                params: { lat, lon }
+            });
+            return response.data;
+        } catch (err) {
+            console.error('Reverse geocode failed:', err);
+            return null;
+        }
     }
 };
