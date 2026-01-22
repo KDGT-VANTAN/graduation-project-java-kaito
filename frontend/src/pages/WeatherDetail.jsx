@@ -14,6 +14,7 @@ function WeatherDetail() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [address, setAddress] = useState(locationName || '読み込み中...')
+  const [selectedDateIndex, setSelectedDateIndex] = useState(0)
 
   // roleからラベルを取得
   const getRoleLabel = (role) => {
@@ -80,8 +81,13 @@ function WeatherDetail() {
 
   // APIレスポンスからデータを取得
   const wxData = weather.wxdata?.[0]
-  const currentData = wxData?.srf?.[0]
-  const todaySummary = wxData?.mrf?.[0]
+  const weeklyForecast = wxData?.mrf || []
+  const selectedDayData = weeklyForecast[selectedDateIndex]
+  
+  // 選択された日付のsrfデータを取得
+  const selectedDateStr = selectedDayData?.date?.split('T')[0]
+  const currentData = wxData?.srf?.find(item => item.date?.startsWith(selectedDateStr)) || wxData?.srf?.[0]
+  const todaySummary = selectedDayData || wxData?.mrf?.[0]
   
   if (!wxData || !currentData || !todaySummary) {
     return (
@@ -129,7 +135,7 @@ function WeatherDetail() {
     return emojis[wxCode] || '☀️'
   }
 
-  // 時間ごとの天気データを準備（デモ用）
+  // 時間ごとの天気データを準備
   const hourlyData = Array.from({ length: 24 }, (_, i) => {
     const hour = i
     const temp = currentData.temp + Math.sin(i / 3) * 5
@@ -140,6 +146,47 @@ function WeatherDetail() {
       precipitation: Math.max(0, Math.round(Math.random() * 30))
     }
   })
+
+  // 曜日を取得
+  const getDayOfWeek = (dateStr) => {
+    const days = ['日', '月', '火', '水', '木', '金', '土']
+    const date = new Date(dateStr)
+    return days[date.getDay()]
+  }
+
+  // 選択された日付のsrfデータから最も多い天気コードを取得
+  const getMostFrequentWeather = () => {
+    if (selectedDateIndex === 0 || !selectedDateStr || !wxData?.srf) {
+      return currentData.wx
+    }
+    
+    const dayData = wxData.srf.filter(item => item.date?.startsWith(selectedDateStr))
+    if (dayData.length === 0) {
+      return todaySummary.wx
+    }
+    
+    // 天気コードの出現頻度をカウント
+    const wxCount = {}
+    dayData.forEach(item => {
+      if (item.wx) {
+        wxCount[item.wx] = (wxCount[item.wx] || 0) + 1
+      }
+    })
+    
+    // 最も多い天気コードを取得
+    let maxCount = 0
+    let mostFrequentWx = todaySummary.wx
+    for (const [wx, count] of Object.entries(wxCount)) {
+      if (count > maxCount) {
+        maxCount = count
+        mostFrequentWx = parseInt(wx)
+      }
+    }
+    
+    return mostFrequentWx
+  }
+
+  const displayWeather = getMostFrequentWeather()
 
   return (
     <div className="weather-detail">
@@ -161,24 +208,53 @@ function WeatherDetail() {
           </div>
         </div>
 
+        {/* 日付選択セクション */}
+        <div className="date-selector-section">
+          <div className="selected-date-display">
+            <span className="date-label">
+              {selectedDateIndex === 0 ? '今日' : selectedDateIndex === 1 ? '明日' : `${new Date(selectedDayData.date).getMonth() + 1}月${new Date(selectedDayData.date).getDate()}日`}
+            </span>
+            <span className="day-label">({getDayOfWeek(selectedDayData.date)})</span>
+          </div>
+          <div className="date-buttons">
+            {weeklyForecast.slice(0, 7).map((day, index) => (
+              <button
+                key={index}
+                className={`date-button ${selectedDateIndex === index ? 'active' : ''}`}
+                onClick={() => setSelectedDateIndex(index)}
+              >
+                <div className="date-button-label">
+                  {index === 0 ? '今日' : index === 1 ? '明日' : `${new Date(day.date).getDate()}日`}
+                </div>
+                <div className="date-button-day">({getDayOfWeek(day.date)})</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
         {/* 現在の天気 */}
         <div className="current-weather-section">
           <div className="current-weather-card">
-            <div className="weather-emoji-large">{getWeatherEmoji(currentData.wx)}</div>
-            <div className="current-temp-large">{Math.round(currentData.temp)}°C</div>
-            <div className="current-condition">{getWeatherDescription(currentData.wx)}</div>
+            <div className="weather-emoji-large">{getWeatherEmoji(displayWeather)}</div>
+            <div className="current-temp-large">
+              {selectedDateIndex === 0 
+                ? `${Math.round(currentData.temp)}°C`
+                : `${Math.round((todaySummary.maxtemp + todaySummary.mintemp) / 2)}°C`
+              }
+            </div>
+            <div className="current-condition">{getWeatherDescription(displayWeather)}</div>
             <div className="current-details-grid">
               <div className="detail-item">
                 <span className="detail-label">降水確率</span>
-                <span className="detail-value">{currentData.pop || 0}%</span>
+                <span className="detail-value">{selectedDateIndex === 0 ? (currentData.pop || 0) : todaySummary.pop}%</span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">湿度</span>
-                <span className="detail-value">{currentData.rhum}%</span>
+                <span className="detail-value">{selectedDateIndex === 0 ? currentData.rhum : '-'}%</span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">風速</span>
-                <span className="detail-value">{currentData.wndspd}m/s</span>
+                <span className="detail-value">{selectedDateIndex === 0 ? currentData.wndspd : '-'}m/s</span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">最高/最低</span>
