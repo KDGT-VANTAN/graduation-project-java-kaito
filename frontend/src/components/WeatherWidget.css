@@ -1,0 +1,617 @@
+.triple-weather-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    width: 100%;
+    margin-bottom: 25px;
+}
+
+.weather-widget {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+    color: #2C3E50;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    min-width: 0;
+    min-height: 280px;
+    /* 高さを統一して安定させる */
+    position: relative;
+    /* オーバーレイの基準にする */
+    overflow: visible;
+    /* オーバーレイが見えるようにする */
+}
+
+.weather-widget:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.12);
+}
+
+.weather-header-standalone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding-bottom: 4px;
+    /* 住所を消したので少し詰める */
+    border-bottom: 2px solid #f8fafc;
+    margin-bottom: 12px;
+}
+
+.weather-header-standalone .card-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #34495e;
+    letter-spacing: 0.5px;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.location-subname {
+    font-size: 13px;
+    font-weight: 500;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.fav-cycle-btn-inline {
+    position: absolute;
+    right: 28px;
+    background: #FF6B9D;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 4px rgba(255, 107, 157, 0.3);
+    z-index: 5;
+}
+
+.manage-mini-btn {
+    position: absolute;
+    right: 0;
+    background: none;
+    border: none;
+    font-size: 14px;
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity 0.2s;
+}
+
+.manage-mini-btn:hover {
+    opacity: 1;
+}
+
+.placeholder-widget {
+    background: rgba(248, 250, 252, 0.7);
+    border-style: dashed;
+    border-color: #cbd5e1;
+    min-height: 250px;
+    overflow: visible;
+}
+
+.placeholder-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.placeholder-content p {
+    font-size: 13px;
+    color: #94A3B8;
+    font-weight: 700;
+}
+
+.btn-setup {
+    background: #FF6B9D;
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btn-setup:hover {
+    background: #FF4F81;
+}
+
+.btn-setup:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+}
+
+.quick-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+    max-width: 200px;
+}
+
+.location-search-container {
+    position: relative;
+    width: 100%;
+}
+    max-width: 200px;
+}
+
+.quick-add-input {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    background-color: white;
+    cursor: text;
+    box-sizing: border-box;
+}
+
+.quick-add-input:focus {
+    border-color: #FF6B9D;
+}
+
+.quick-add-error {
+    color: #e74c3c;
+    font-size: 10px;
+    margin-top: 4px;
+    font-weight: 600;
+}
+
+.quick-add-success {
+    color: #2ecc71;
+    font-size: 10px;
+    margin-top: 4px;
+    font-weight: 600;
+    position: absolute;
+    bottom: -18px;
+    /* フォームの下に配置して押し下げを防ぐ */
+    left: 0;
+    right: 0;
+    text-align: center;
+}
+
+.manage-success-msg {
+    color: #2ecc71;
+    font-size: 12px;
+    margin-bottom: 5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.manage-error-msg {
+    color: #e74c3c;
+    font-size: 12px;
+    margin-bottom: 5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+
+.link-btn-mini {
+    background: none;
+    border: none;
+    color: #94a3b8;
+    font-size: 11px;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+.weather-current {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.weather-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.temp-container {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.weather-temp {
+    font-size: 48px;
+    font-weight: 900;
+    line-height: 1;
+    color: #2c3e50;
+    display: inline-block;
+}
+
+.weather-highlow {
+    display: flex;
+    flex-direction: column;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.weather-highlow .high {
+    color: #FF6B9D;
+}
+
+.weather-highlow .low {
+    color: #4ECDC4;
+}
+
+.weather-img {
+    width: 48px;
+    height: auto;
+}
+
+.weather-details {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    text-align: right;
+}
+
+.weather-forecast {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.forecast-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 4px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+}
+
+.forecast-date {
+    font-size: 11px;
+    font-weight: 600;
+    color: #95A5A6;
+}
+
+.forecast-img {
+    width: 28px;
+    height: auto;
+}
+
+.forecast-temps {
+    display: flex;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.temp-max {
+    color: #FF6B9D;
+}
+
+.temp-min {
+    color: #4ECDC4;
+}
+
+.location-manager-overlay {
+    position: absolute;
+    top: 50px;
+    left: 10px;
+    right: 10px;
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid rgba(255, 107, 157, 0.3);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    z-index: 100;
+    max-height: 320px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.location-info-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.map-link {
+    text-decoration: none;
+    font-size: 14px;
+    transition: transform 0.2s;
+}
+
+.map-link:hover {
+    transform: scale(1.2);
+}
+
+.manager-header h4 {
+    margin: 0;
+    font-size: 14px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.add-loc-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.add-loc-form input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #E2E8F0;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+
+.add-loc-form input:focus {
+    border-color: #FF6B9D;
+    box-shadow: 0 0 0 3px rgba(255, 107, 157, 0.1);
+}
+
+.add-loc-form button {
+    padding: 10px 16px;
+    background: #FF6B9D;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    white-space: nowrap;
+}
+
+.add-loc-form button:hover {
+    background: #FF5A8E;
+}
+
+.managed-list {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 4px;
+    /* スクロールバー用の余白 */
+}
+
+/* スクロールバーのカスタマイズ */
+.managed-list::-webkit-scrollbar {
+    width: 4px;
+}
+
+.managed-list::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 10px;
+}
+
+.managed-list::-webkit-scrollbar-thumb {
+    background: #FF6B9D;
+    border-radius: 10px;
+}
+
+
+.managed-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    background: #F8FAFC;
+    border-radius: 6px;
+    font-size: 12px;
+    min-width: 0;
+}
+
+.managed-item span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.managed-item button {
+    background: none;
+    border: none;
+    color: #E74C3C;
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 4px 8px;
+}
+
+.search-candidates-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top: none;
+    border-radius: 0 0 8px 8px;
+    max-height: 300px;
+    overflow-y: auto;
+    width: 100%;
+    z-index: 10;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.candidate-item {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.candidate-item:last-child {
+    border-bottom: none;
+}
+
+.candidate-item:hover {
+    background: #f0fdf4;
+}
+
+.candidate-item.loading,
+.candidate-item.no-results {
+    cursor: default;
+    background: #f8fafc;
+}
+
+.candidate-item.loading:hover,
+.candidate-item.no-results:hover {
+    background: #f8fafc;
+}
+
+.candidate-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 2px;
+}
+
+.candidate-address {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+.weather-content-wrapper {
+    animation: fadeSlideIn 0.5s ease-out forwards;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+@keyframes fadeSlideIn {
+    0% {
+        opacity: 0;
+        transform: translateX(15px) rotateY(10deg);
+        filter: blur(2px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: translateX(0) rotateY(0);
+        filter: blur(0);
+    }
+}
+
+/* 地図ボタンのスタイル */
+.map-search-btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+}
+
+.map-search-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+}
+
+.map-search-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.map-search-btn-inline {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 8px;
+}
+
+.map-search-btn-inline:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+}
+
+.map-search-btn-inline:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.or-divider {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 8px 0;
+    position: relative;
+}
+
+.or-divider::before,
+.or-divider::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 40%;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+.or-divider::before {
+    left: 0;
+}
+
+.or-divider::after {
+    right: 0;
+}
+
+.or-divider-inline {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 12px 0 8px 0;
+}

@@ -8,8 +8,7 @@ const AccountModal = ({ isOpen, onClose }) => {
         nickname: '',
         birthday: '',
         height: '',
-        gender: '',
-        location: ''
+        gender: ''
     });
     const [isLoading, setIsLoading] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -32,8 +31,7 @@ const AccountModal = ({ isOpen, onClose }) => {
                 nickname: data.nickname || '',
                 birthday: data.birthday || '',
                 height: data.height || '',
-                gender: data.gender || '',
-                location: data.location || ''
+                gender: data.gender || ''
             });
         } catch (err) {
             console.error('Failed to load user info:', err);
@@ -63,8 +61,7 @@ const AccountModal = ({ isOpen, onClose }) => {
                 nickname: formData.nickname || null,
                 birthday: formData.birthday || null,
                 height: formData.height ? parseInt(formData.height) : null,
-                gender: formData.gender || null,
-                location: formData.location || null
+                gender: formData.gender || null
             };
 
             const updated = await authService.updateUserProfile(updateData);
@@ -85,8 +82,7 @@ const AccountModal = ({ isOpen, onClose }) => {
                 nickname: userInfo.nickname || '',
                 birthday: userInfo.birthday || '',
                 height: userInfo.height || '',
-                gender: userInfo.gender || '',
-                location: userInfo.location || ''
+                gender: userInfo.gender || ''
             });
         }
         setIsEditing(false);
@@ -209,18 +205,6 @@ const AccountModal = ({ isOpen, onClose }) => {
                                     </select>
                                 </div>
 
-                                <div className="account-form-group">
-                                    <label className="account-label">現在地</label>
-                                    <input
-                                        type="text"
-                                        name="location"
-                                        className="account-input"
-                                        value={formData.location}
-                                        onChange={handleChange}
-                                        disabled={!isEditing}
-                                        placeholder="例: 東京都"
-                                    />
-                                </div>
 
                                 {isEditing && (
                                     <div className="account-button-group">
