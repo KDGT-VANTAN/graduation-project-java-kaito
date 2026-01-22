@@ -15,6 +15,20 @@ const apiClient = axios.create({
   },
 })
 
+// リクエストインターセプター（認証トークンを自動追加）
+apiClient.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('authToken')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  (error) => {
+    return Promise.reject(error)
+  }
+)
+
 // ユーザー関連のAPI関数
 export const userAPI = {
   // 全ユーザー取得
@@ -32,6 +46,23 @@ export const userAPI = {
   // ユーザー取得（ID指定）
   getUserById: async (id) => {
     const response = await apiClient.get(`/users/${id}`)
+    return response.data
+  },
+}
+
+// 服装提案API
+export const clothingAPI = {
+  // 服装提案を取得
+  getRecommendation: async (latitude, longitude) => {
+    const response = await apiClient.get('/clothing/recommend', {
+      params: { latitude, longitude }
+    })
+    return response.data
+  },
+  
+  // 天気データを指定して服装提案を取得
+  getRecommendationByWeather: async (weatherData) => {
+    const response = await apiClient.post('/clothing/recommend-by-weather', weatherData)
     return response.data
   },
 }

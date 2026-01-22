@@ -32,7 +32,8 @@ public class SecurityConfig {
                     .requestMatchers("/api/user/register", "/api/user/login").permitAll()
                     // 地名検索と逆ジオコーディングは未ログインでも利用可
                     .requestMatchers("/api/user/locations/search", "/api/user/locations/reverse").permitAll()
-                    .requestMatchers("/api/user/me", "/api/user/locations/**", "/api/weather/**").authenticated()
+                    .requestMatchers("/api/user/me", "/api/user/locations/**").authenticated()
+                    .requestMatchers("/api/weather/**", "/api/clothing/**").authenticated()
                     .anyRequest().authenticated())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();

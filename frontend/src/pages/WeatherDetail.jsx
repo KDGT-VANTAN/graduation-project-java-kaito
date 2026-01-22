@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import { weatherService } from '../services/weatherService'
 import { geocodeService } from '../services/geocodeService'
+import clothingService from '../services/clothingService'
 import './WeatherDetail.css'
 
 function WeatherDetail() {
@@ -15,6 +16,10 @@ function WeatherDetail() {
   const [error, setError] = useState(null)
   const [address, setAddress] = useState(locationName || '読み込み中...')
   const [selectedDateIndex, setSelectedDateIndex] = useState(0)
+  const [clothingRecommendation, setClothingRecommendation] = useState(null)
+  const [clothingLoading, setClothingLoading] = useState(false)
+  const [clothingError, setClothingError] = useState(null)
+  const [needsProfile, setNeedsProfile] = useState(false)
 
   // roleからラベルを取得
   const getRoleLabel = (role) => {
@@ -25,6 +30,95 @@ function WeatherDetail() {
       default: return null;
     }
   };
+
+  // 服装提案を取得する関数
+  const fetchClothingRecommendationForDate = async (selectedDateStr, srfData) => {
+    if (!selectedDateStr || !srfData || srfData.length === 0) return
+    
+    // その日の全ての時間帯データを取得
+    const dayData = srfData.filter(item => item.date?.startsWith(selectedDateStr))
+    
+    if (dayData.length === 0) {
+      console.warn('選択された日付のデータが見つかりません')
+      return
+    }
+    
+    console.log(`${selectedDateStr}の全データ:`, dayData)
+    
+    // 気温の統計を計算
+    const temperatures = dayData.map(d => d.temp).filter(t => t != null)
+    const maxTemp = Math.max(...temperatures)
+    const minTemp = Math.min(...temperatures)
+    const avgTemp = temperatures.reduce((sum, t) => sum + t, 0) / temperatures.length
+    
+    // 湿度・風速の平均
+    const humidities = dayData.map(d => d.rhum).filter(h => h != null)
+    const avgHumidity = humidities.length > 0 
+      ? humidities.reduce((sum, h) => sum + h, 0) / humidities.length 
+      : null
+    
+    const windSpeeds = dayData.map(d => d.wndspd).filter(w => w != null)
+    const avgWindSpeed = windSpeeds.length > 0
+      ? windSpeeds.reduce((sum, w) => sum + w, 0) / windSpeeds.length
+      : null
+    
+    // 最も多い天気状態を判定
+    const weatherCodes = dayData.map(d => d.wx).filter(w => w != null)
+    const weatherCodeCount = {}
+    weatherCodes.forEach(code => {
+      weatherCodeCount[code] = (weatherCodeCount[code] || 0) + 1
+    })
+    const dominantWeatherCode = Object.keys(weatherCodeCount).reduce((a, b) => 
+      weatherCodeCount[a] > weatherCodeCount[b] ? a : b, weatherCodes[0]
+    )
+    
+    // 降水確率の最大値
+    const precipProbs = dayData.map(d => d.pop).filter(p => p != null)
+    const maxPrecipProb = precipProbs.length > 0 ? Math.max(...precipProbs) : null
+    
+    console.log('気温統計:', { maxTemp, minTemp, avgTemp })
+    
+    setClothingLoading(true)
+    setClothingError(null)
+    
+    // WeatherDataオブジェクトを作成（平均気温を使用）
+    const clothingWeatherData = {
+      temperature: avgTemp,
+      maxTemperature: maxTemp,
+      minTemperature: minTemp,
+      humidity: avgHumidity,
+      windSpeed: avgWindSpeed,
+      weatherCondition: determineWeatherCondition(parseInt(dominantWeatherCode)),
+      precipProbability: maxPrecipProb,
+      uvIndex: null,
+      dateTime: dayData[0].date
+    }
+    
+    console.log('服装提案リクエストデータ:', clothingWeatherData)
+    
+    const result = await clothingService.getClothingRecommendationByWeather(clothingWeatherData)
+    console.log('服装提案取得結果:', result)
+    
+    if (result.success) {
+      setClothingRecommendation(result.data)
+    } else {
+      setClothingError(result.error)
+      setNeedsProfile(result.needsProfile || false)
+    }
+    setClothingLoading(false)
+  }
+
+  // 天気コードから天候状態を判定
+  const determineWeatherCondition = (wx) => {
+    if (!wx) return 'unknown'
+    switch (wx) {
+      case 1: return 'clear'
+      case 2: return 'cloudy'
+      case 3: return 'rain'
+      case 4: return 'snow'
+      default: return 'unknown'
+    }
+  }
 
   useEffect(() => {
     if (!lat || !lon) {
@@ -54,6 +148,28 @@ function WeatherDetail() {
 
     fetchWeather()
   }, [lat, lon, navigate])
+
+  // 天気データが取得できたら、選択された日付の服装提案を取得
+  useEffect(() => {
+    if (!weather) return
+    
+    const wxData = weather.wxdata?.[0]
+    const weeklyForecast = wxData?.mrf || []
+    const selectedDayData = weeklyForecast[selectedDateIndex]
+    const selectedDateStr = selectedDayData?.date?.split('T')[0]
+    const srfData = wxData?.srf || []
+    
+    console.log('=== 服装提案取得開始 ===')
+    console.log('selectedDateIndex:', selectedDateIndex)
+    console.log('selectedDayData:', selectedDayData)
+    console.log('selectedDateStr:', selectedDateStr)
+    console.log('srfData件数:', srfData.length)
+    console.log('srfData:', srfData)
+    
+    if (selectedDateStr && srfData.length > 0) {
+      fetchClothingRecommendationForDate(selectedDateStr, srfData)
+    }
+  }, [weather, selectedDateIndex])
 
   if (loading) {
     return (
@@ -352,6 +468,134 @@ function WeatherDetail() {
             ))}
           </div>
         </div>
+
+        {/* 服装提案セクション */}
+        {clothingLoading ? (
+          <div className="clothing-recommendation-section loading">
+            <h2>おすすめの服装</h2>
+            <div className="loading-spinner"></div>
+          </div>
+        ) : clothingError ? (
+          <div className="clothing-recommendation-section error">
+            <h2>おすすめの服装</h2>
+            <div className="error-message">
+              <p>{clothingError}</p>
+              {needsProfile && (
+                <button 
+                  className="profile-button"
+                  onClick={() => navigate('/account')}
+                >
+                  プロフィール設定へ
+                </button>
+              )}
+            </div>
+          </div>
+        ) : clothingRecommendation ? (
+          <div className="clothing-recommendation-section">
+            <h2>おすすめの服装</h2>
+            
+            <div className="recommendation-confidence">
+              <span className="stars">
+                {'★'.repeat(clothingService.getStarRating(clothingRecommendation.confidenceScore))}
+                {'☆'.repeat(5 - clothingService.getStarRating(clothingRecommendation.confidenceScore))}
+              </span>
+              <span className="confidence-message">{clothingRecommendation.message}</span>
+            </div>
+
+            <div className="temp-comparison">
+              <div className="temp-item">
+                <span className="temp-label">実際の気温</span>
+                <span className="temp-value">{clothingRecommendation.actualTemperature.toFixed(1)}℃</span>
+              </div>
+              <div className="temp-item apparent">
+                <span className="temp-label">体感温度</span>
+                <span className="temp-value">{clothingRecommendation.apparentTemperature.toFixed(1)}℃</span>
+              </div>
+            </div>
+            <p className="temp-note">
+              {clothingService.getTemperatureDifference(
+                clothingRecommendation.actualTemperature, 
+                clothingRecommendation.apparentTemperature
+              )}
+            </p>
+
+            <div className="clothing-category">
+              <h3>{clothingRecommendation.clothing.category}</h3>
+              
+              <div className="clothing-items">
+                {clothingRecommendation.clothing.outer && (
+                  <div className="item-row">
+                    <span className="item-icon">🧥</span>
+                    <div>
+                      <div className="item-label">アウター</div>
+                      <div className="item-value">{clothingRecommendation.clothing.outer}</div>
+                    </div>
+                  </div>
+                )}
+                {clothingRecommendation.clothing.top && (
+                  <div className="item-row">
+                    <span className="item-icon">👕</span>
+                    <div>
+                      <div className="item-label">トップス</div>
+                      <div className="item-value">{clothingRecommendation.clothing.top}</div>
+                    </div>
+                  </div>
+                )}
+                {clothingRecommendation.clothing.bottom && (
+                  <div className="item-row">
+                    <span className="item-icon">👖</span>
+                    <div>
+                      <div className="item-label">ボトムス</div>
+                      <div className="item-value">{clothingRecommendation.clothing.bottom}</div>
+                    </div>
+                  </div>
+                )}
+                {clothingRecommendation.clothing.accessories && clothingRecommendation.clothing.accessories !== '不要' && (
+                  <div className="item-row">
+                    <span className="item-icon">🧤</span>
+                    <div>
+                      <div className="item-label">小物</div>
+                      <div className="item-value">{clothingRecommendation.clothing.accessories}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {clothingRecommendation.clothing.layers && clothingRecommendation.clothing.layers.length > 0 && (
+                <div className="layering-tips">
+                  <h4>💡 重ね着のポイント</h4>
+                  <ul>
+                    {clothingRecommendation.clothing.layers.map((layer, index) => (
+                      <li key={index}>{layer}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+            {clothingRecommendation.additionalItems && clothingRecommendation.additionalItems.length > 0 && (
+              <div className="additional-items">
+                <h4>🌦️ 天候に応じた持ち物</h4>
+                <ul>
+                  {clothingRecommendation.additionalItems.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {clothingRecommendation.warnings && clothingRecommendation.warnings.length > 0 && (
+              <div className="warnings">
+                <h4>⚠️ 注意事項</h4>
+                <ul>
+                  {clothingRecommendation.warnings.map((warning, index) => (
+                    <li key={index}>{warning}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
   )

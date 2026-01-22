@@ -16,4 +16,9 @@ public class UserResponse {
     private String gender;
     private String provider;
     private LocalDateTime createdAt;
+    private Integer temperatureSensitivity;
+    private String activityLevel;
+    private Integer baseMetabolismLevel;
+    private String clothingSize;
+    private String stylePreference;
 }

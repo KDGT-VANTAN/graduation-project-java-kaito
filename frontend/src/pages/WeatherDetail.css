@@ -333,8 +333,10 @@
   border-radius: 20px;
   padding: 30px;
   margin-top: 30px;
-  margin-bottom: 30px;
+  margin-bottom: 50px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+  position: relative;
+  z-index: 1;
 }
 
 .precip-bars {
@@ -482,5 +484,291 @@
 
   .date-button-day {
     font-size: 12px;
+  }
+}
+
+/* 服装提案セクション */
+.clothing-recommendation-section {
+  background: white;
+  border-radius: 16px;
+  padding: 30px;
+  margin-top: 50px;
+  margin-bottom: 50px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  clear: both;
+  position: relative;
+}
+
+.clothing-recommendation-section.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 50px;
+}
+
+.clothing-recommendation-section.error {
+  padding: 40px;
+}
+
+.clothing-recommendation-section .error-message {
+  text-align: center;
+  padding: 30px;
+  background: #fff3cd;
+  border-radius: 12px;
+  border-left: 5px solid #f39c12;
+}
+
+.clothing-recommendation-section .error-message p {
+  color: #856404;
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+
+.clothing-recommendation-section .profile-button {
+  background: linear-gradient(135deg, #FF6B9D 0%, #FF8FAB 100%);
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+}
+
+.clothing-recommendation-section .profile-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(255, 107, 157, 0.4);
+}
+
+.clothing-recommendation-section h2 {
+  color: #2C3E50;
+  font-size: 24px;
+  margin-bottom: 20px;
+  border-bottom: 3px solid #FF6B9D;
+  padding-bottom: 12px;
+}
+
+.recommendation-confidence {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 15px;
+  background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+  border-radius: 12px;
+}
+
+.recommendation-confidence .stars {
+  font-size: 22px;
+  color: #f39c12;
+}
+
+.recommendation-confidence .confidence-message {
+  color: #555;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.temp-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.temp-item {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  border-radius: 12px;
+  color: white;
+  text-align: center;
+}
+
+.temp-item.apparent {
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+}
+
+.temp-item .temp-label {
+  display: block;
+  font-size: 13px;
+  opacity: 0.9;
+  margin-bottom: 8px;
+}
+
+.temp-item .temp-value {
+  display: block;
+  font-size: 28px;
+  font-weight: bold;
+}
+
+.temp-note {
+  text-align: center;
+  color: #7f8c8d;
+  font-size: 14px;
+  font-style: italic;
+  margin-bottom: 25px;
+}
+
+.clothing-category h3 {
+  background: #ecf0f1;
+  color: #2c3e50;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 18px;
+}
+
+.clothing-items {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.item-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 15px;
+  background: #f8f9fa;
+  border-radius: 10px;
+  border-left: 4px solid #FF6B9D;
+}
+
+.item-icon {
+  font-size: 28px;
+  min-width: 40px;
+  text-align: center;
+}
+
+.item-label {
+  font-weight: 600;
+  color: #34495e;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.item-value {
+  color: #7f8c8d;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.layering-tips {
+  background: #e8f5e9;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+.layering-tips h4 {
+  color: #27ae60;
+  font-size: 16px;
+  margin: 0 0 12px 0;
+}
+
+.layering-tips ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.layering-tips li {
+  padding: 8px 0 8px 28px;
+  position: relative;
+  color: #2c3e50;
+  line-height: 1.6;
+}
+
+.layering-tips li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: #27ae60;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.additional-items {
+  background: #fff3cd;
+  padding: 20px;
+  border-radius: 12px;
+  margin-top: 20px;
+}
+
+.additional-items h4 {
+  color: #f39c12;
+  font-size: 16px;
+  margin: 0 0 12px 0;
+}
+
+.additional-items ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.additional-items li {
+  padding: 6px 0 6px 24px;
+  position: relative;
+  color: #7f6500;
+  line-height: 1.6;
+}
+
+.additional-items li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: #f39c12;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.warnings {
+  background: #ffe5e5;
+  padding: 20px;
+  border-radius: 12px;
+  border-left: 5px solid #e74c3c;
+  margin-top: 20px;
+}
+
+.warnings h4 {
+  color: #e74c3c;
+  font-size: 16px;
+  margin: 0 0 12px 0;
+}
+
+.warnings ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.warnings li {
+  padding: 6px 0;
+  color: #c0392b;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .clothing-recommendation-section {
+    padding: 20px;
+  }
+
+  .temp-comparison {
+    grid-template-columns: 1fr;
+  }
+
+  .temp-item .temp-value {
+    font-size: 24px;
+  }
+
+  .item-icon {
+    font-size: 24px;
+    min-width: 35px;
   }
 }

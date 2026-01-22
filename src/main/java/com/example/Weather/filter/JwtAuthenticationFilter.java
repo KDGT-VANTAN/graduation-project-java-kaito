@@ -37,9 +37,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 if (email != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                     if (!jwtUtil.isTokenExpired(token)) {
+                        // UserDetailsオブジェクトを作成
+                        org.springframework.security.core.userdetails.User userDetails = 
+                                new org.springframework.security.core.userdetails.User(email, "", new ArrayList<>());
+                        
                         // 認証情報を設定
                         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                                email, null, new ArrayList<>());
+                                userDetails, null, new ArrayList<>());
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
                         // ユーザーIDをリクエスト属性に保存（後で使用）
