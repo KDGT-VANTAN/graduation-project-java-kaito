@@ -25,7 +25,6 @@ public class User {
     private LocalDate birthday;   // 誕生年月
     private Integer height;       // 身長
     private String gender;        // 性別
-    private String location;      // 現在地
 
     // 認証プロバイダ（メール or Google or Facebook）
     private String provider;

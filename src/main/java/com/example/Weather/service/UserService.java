@@ -57,7 +57,7 @@ public class UserService {
         return new LoginResponse(token, user.getNickname(), user.getEmail());
     }
 
-    public UserResponse getUserById(Long userId) {
+    public UserResponse getUserById(@lombok.NonNull Long userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
 
@@ -68,12 +68,11 @@ public class UserService {
                 user.getBirthday(),
                 user.getHeight(),
                 user.getGender(),
-                user.getLocation(),
                 user.getProvider(),
                 user.getCreatedAt());
     }
 
-    public UserResponse updateUser(Long userId, UpdateUserRequest request) {
+    public UserResponse updateUser(@lombok.NonNull Long userId, UpdateUserRequest request) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
 
@@ -90,9 +89,6 @@ public class UserService {
         if (request.getGender() != null) {
             user.setGender(request.getGender());
         }
-        if (request.getLocation() != null) {
-            user.setLocation(request.getLocation());
-        }
 
         user.setUpdatedAt(LocalDateTime.now());
         User updatedUser = userRepository.save(user);
@@ -104,7 +100,6 @@ public class UserService {
                 updatedUser.getBirthday(),
                 updatedUser.getHeight(),
                 updatedUser.getGender(),
-                updatedUser.getLocation(),
                 updatedUser.getProvider(),
                 updatedUser.getCreatedAt());
     }
