@@ -433,6 +433,25 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
 
     const getWeatherIconUrl = (wxCode) => `https://tpf.weathernews.jp/wxicon/152/${wxCode}.png`;
 
+    const calculatePrecipitationProb = (data, mrfData) => {
+        if (!data) return 0;
+        if (data.pop !== undefined && data.pop !== -99 && data.pop !== null) return data.pop;
+        
+        const dailyBasePop = (mrfData && mrfData.pop !== undefined && mrfData.pop !== -99) ? mrfData.pop : 0;
+        const prec = data.prec || 0;
+        const wx = parseInt(data.wx) || 100;
+
+        if (prec > 0) return prec >= 1.0 ? 100 : 90;
+        
+        const isRain = [102, 106, 202, 203, 206, 207, 208, 300, 301, 302, 303, 308, 309, 310, 311].includes(wx);
+        const isSnow = [103, 104, 105, 107, 108, 204, 205, 209, 210, 211, 400, 401, 402, 403, 405, 406, 407, 408, 409].includes(wx);
+        
+        if (isRain || isSnow) return Math.max(dailyBasePop, 70);
+        if ([101, 200, 201].includes(wx) || (wx >= 200 && wx < 300)) return dailyBasePop;
+        if (wx === 100) return 0;
+        return Math.min(dailyBasePop, 10);
+    }
+
     const getWindDirection = (code) => {
         const directions = {
             1: '北北東', 2: '北東', 3: '東北東', 4: '東',
@@ -528,6 +547,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                         />
                     </div>
                     <div className="weather-details">
+                        <span>降水: {calculatePrecipitationProb(currentData, todaySummary)}%</span>
                         <span>湿度: {currentData.rhum}%</span>
                         <span>風: {getWindDirection(currentData.wnddir)} {currentData.wndspd}m/s</span>
                     </div>

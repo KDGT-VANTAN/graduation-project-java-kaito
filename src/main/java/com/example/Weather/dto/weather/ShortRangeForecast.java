@@ -12,4 +12,5 @@ public class ShortRangeForecast {
     private Double wndspd;
     private Integer wnddir;
     private Integer rhum;
+    private Integer pop;
 }

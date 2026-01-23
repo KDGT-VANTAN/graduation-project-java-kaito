@@ -81,9 +81,17 @@ const ClothingRecommendation = () => {
         <h2>今日のおすすめ服装</h2>
         <div className="confidence-score">
           <span className="stars">{renderStars(confidenceScore)}</span>
-          <span className="score-text">{message}</span>
+          <span className="confidence-label">信頼度</span>
         </div>
       </div>
+
+      {/* 一言メッセージ */}
+      {message && (
+        <div className="clothing-advice-message">
+          <div className="advice-icon">💡</div>
+          <div className="advice-text">{message}</div>
+        </div>
+      )}
 
       <div className="temperature-info">
         <div className="temp-card">

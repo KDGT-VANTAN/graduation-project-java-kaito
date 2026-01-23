@@ -20,6 +20,7 @@ import java.util.List;
 public class ClothingRecommendationService {
 
     private final ApparentTemperatureService apparentTemperatureService;
+    private final AIService aiService;
 
     /**
      * 服装を提案
@@ -28,23 +29,28 @@ public class ClothingRecommendationService {
         // 体感温度を計算
         double apparentTemp = apparentTemperatureService.calculateApparentTemperature(weather, user);
         
-        // 基本服装を決定
-        ClothingRecommendationResponse.ClothingCategory clothing = determineClothingCategory(apparentTemp);
+        // 動的に服装を組み合わせ
+        ClothingRecommendationResponse.ClothingCategory clothing = buildClothingCombination(apparentTemp, weather, user);
         
         // 天候別追加アイテム
-        List<String> additionalItems = determineAdditionalItems(weather);
+        List<String> additionalItems = determineAdditionalItems(weather, user);
         
         // 信頼度スコア
         int confidenceScore = calculateConfidenceScore(weather, user, apparentTemp);
         
-        // メッセージ生成
-        String message = generateMessage(confidenceScore, weather);
+        // メッセージ生成 (AIを利用)
+        String message = aiService.generateClothingAdvice(weather, user);
+        
+        // AIが失敗した場合は従来のロジックでフォールバック
+        if (message == null || message.isEmpty()) {
+            message = generateFallbackMessage(confidenceScore, weather);
+        }
         
         // 警告生成
         List<String> warnings = generateWarnings(weather);
         
         return ClothingRecommendationResponse.builder()
-                .apparentTemperature(Math.round(apparentTemp * 10) / 10.0) // 小数第1位まで
+                .apparentTemperature(Math.round(apparentTemp * 10) / 10.0)
                 .actualTemperature(weather.getTemperature())
                 .confidenceScore(confidenceScore)
                 .clothing(clothing)
@@ -55,87 +61,16 @@ public class ClothingRecommendationService {
     }
 
     /**
-     * 体感温度から服装カテゴリを決定（仕様書 セクション4.1）
+     * 動的に服装を組み合わせる
      */
-    private ClothingRecommendationResponse.ClothingCategory determineClothingCategory(double apparentTemp) {
-        String category;
-        String outer, top, bottom, accessories;
-        List<String> layers = new ArrayList<>();
-        
-        if (apparentTemp < 0) {
-            category = "極寒 (< 0℃)";
-            outer = "防寒コート、ダウンジャケット";
-            top = "厚手セーター、長袖インナー";
-            bottom = "厚手パンツ、裏起毛";
-            accessories = "マフラー、手袋、ニット帽";
-            layers.add("長袖インナー");
-            layers.add("厚手セーター");
-            layers.add("コート");
-        } else if (apparentTemp < 5) {
-            category = "厳冬 (0-5℃)";
-            outer = "冬コート、ウールコート";
-            top = "厚手セーター、長袖シャツ";
-            bottom = "長ズボン、厚手素材";
-            accessories = "マフラー、手袋";
-            layers.add("長袖シャツ");
-            layers.add("厚手セーター");
-            layers.add("冬コート");
-        } else if (apparentTemp < 10) {
-            category = "冬 (5-10℃)";
-            outer = "コート、ジャケット";
-            top = "セーター、長袖シャツ";
-            bottom = "長ズボン";
-            accessories = "マフラー（任意）";
-            layers.add("長袖シャツ");
-            layers.add("セーター");
-            layers.add("ジャケット");
-        } else if (apparentTemp < 15) {
-            category = "肌寒い (10-15℃)";
-            outer = "ライトジャケット、トレンチコート";
-            top = "長袖シャツ、薄手セーター";
-            bottom = "長ズボン、チノパン";
-            accessories = "不要";
-            layers.add("長袖シャツ");
-            layers.add("カーディガン");
-            layers.add("ライトジャケット");
-        } else if (apparentTemp < 18) {
-            category = "涼しい (15-18℃)";
-            outer = "カーディガン、薄手ジャケット（任意）";
-            top = "長袖シャツ";
-            bottom = "長ズボン、デニム";
-            accessories = "不要";
-            layers.add("長袖シャツ");
-            layers.add("薄手カーディガン（任意）");
-        } else if (apparentTemp < 22) {
-            category = "快適 (18-22℃)";
-            outer = "薄手カーディガン（任意）";
-            top = "長袖シャツ、薄手長袖";
-            bottom = "長ズボン、軽めパンツ";
-            accessories = "不要";
-            layers.add("長袖シャツ");
-        } else if (apparentTemp < 25) {
-            category = "温暖 (22-25℃)";
-            outer = "不要（室内冷房用に薄手羽織推奨）";
-            top = "長袖または半袖";
-            bottom = "長ズボン、軽めパンツ";
-            accessories = "不要";
-            layers.add("半袖または長袖");
-            layers.add("薄手羽織（室内用）");
-        } else if (apparentTemp < 28) {
-            category = "暖かい (25-28℃)";
-            outer = "不要";
-            top = "半袖シャツ、Tシャツ";
-            bottom = "軽めパンツ、ハーフパンツ";
-            accessories = "帽子（日差しが強い場合）";
-            layers.add("半袖");
-        } else {
-            category = "猛暑 (≥ 28℃)";
-            outer = "不要";
-            top = "半袖、ノースリーブ、通気性重視";
-            bottom = "ハーフパンツ、軽めパンツ";
-            accessories = "帽子、サングラス推奨";
-            layers.add("半袖・通気性重視");
-        }
+    private ClothingRecommendationResponse.ClothingCategory buildClothingCombination(double apparentTemp, WeatherData weather, User user) {
+        String gender = user != null ? user.getGender() : null;
+        String category = determineCategory(apparentTemp);
+        String outer = determineOuter(apparentTemp, weather, gender);
+        String top = determineTop(apparentTemp, weather, gender);
+        String bottom = determineBottom(apparentTemp, weather, gender);
+        String accessories = determineAccessories(apparentTemp, weather, gender);
+        List<String> layers = buildLayers(apparentTemp, weather, gender);
         
         return ClothingRecommendationResponse.ClothingCategory.builder()
                 .category(category)
@@ -148,10 +83,208 @@ public class ClothingRecommendationService {
     }
 
     /**
+     * カテゴリ名を決定
+     */
+    private String determineCategory(double apparentTemp) {
+        if (apparentTemp < 0) return "極寒";
+        if (apparentTemp < 5) return "厳冬";
+        if (apparentTemp < 10) return "冬";
+        if (apparentTemp < 15) return "肌寒い";
+        if (apparentTemp < 18) return "涼しい";
+        if (apparentTemp < 22) return "快適";
+        if (apparentTemp < 25) return "温暖";
+        if (apparentTemp < 28) return "暖かい";
+        return "猛暑";
+    }
+
+    /**
+     * アウターを決定（気温 + 風速 + 降水を考慮）
+     */
+    private String determineOuter(double apparentTemp, WeatherData weather, String gender) {
+        boolean isRainy = weather.getPrecipProbability() != null && weather.getPrecipProbability() > 50;
+        boolean isWindy = weather.getWindSpeed() != null && weather.getWindSpeed() > 5.0;
+        boolean isSnowy = "snow".equalsIgnoreCase(weather.getWeatherCondition());
+        boolean isFemale = "female".equalsIgnoreCase(gender);
+        
+        if (apparentTemp < 0) {
+            if (isSnowy) return isFemale ? "撥水ロングダウンコート" : "防寒・防水極厚ダウンジャケット";
+            if (isRainy) return "防水防寒中綿コート";
+            if (isWindy) return "防風シームレスダウン";
+            return "ダウンジャケット、ヘビーアウター";
+        } else if (apparentTemp < 5) {
+            if (isRainy) return "撥水加工ロングコート";
+            if (isWindy) return isFemale ? "防風ウールロングコート" : "防風ウールチェスターコート";
+            return isFemale ? "ノーカラーコート、キルティングコート" : "ウールコート、ダッフルコート、ダウン";
+        } else if (apparentTemp < 10) {
+            if (isRainy) return "マウンテンパーカー（撥水）";
+            return isFemale ? "ボアジャケット、ロングコート" : "ライダース、ステンカラーコート、厚手ブルゾン";
+        } else if (apparentTemp < 15) {
+            if (isRainy) return "レインコート、シェルジャケット";
+            return isFemale ? "トレンチコート、マウンテンパーカー" : "デニムジャケット、MA-1、トレンチコート";
+        } else if (apparentTemp < 18) {
+            if (isRainy) return "コーチジャケット（撥水）";
+            return isFemale ? "カーディガン、テーラードジャケット、ブルゾン" : "カーディガン、トラックジャケット、テーラードジャケット";
+        } else if (apparentTemp < 22) {
+            if (isRainy) return "薄手マウンテンパーカー";
+            return isFemale ? "シアージャケット、薄手カーディガン" : "シャツジャケット、薄手カーディガン";
+        } else if (apparentTemp < 25) {
+            if (isRainy) return isFemale ? "リネンブレンドガウン" : "リネンシャツ（羽織用）";
+            return isFemale ? "薄手ストール、カーディガン（冷房対策）" : "不要（冷房対策にカーディガン推奨）";
+        } else {
+            if (isRainy) return "パッカブルレインポンチョ";
+            return "不要";
+        }
+    }
+
+    /**
+     * トップスを決定（気温 + 湿度を考慮）
+     */
+    private String determineTop(double apparentTemp, WeatherData weather, String gender) {
+        boolean isHumid = weather.getHumidity() != null && weather.getHumidity() > 70;
+        boolean isFemale = "female".equalsIgnoreCase(gender);
+        
+        if (apparentTemp < 0) {
+            return isFemale ? "厚手タートルニット、ヒートテック" : "極暖ヒートテック、厚手ニット（タートルネック）";
+        } else if (apparentTemp < 5) {
+            return isFemale ? "カシミヤセーター、長袖ブラウス" : "カシミヤセーター、裏起毛スウェット";
+        } else if (apparentTemp < 10) {
+            return isFemale ? "ウールニット、タートルネック" : "ウールセーター、スウェットパーカー";
+        } else if (apparentTemp < 15) {
+            return isFemale ? "ハイゲージニット、ボウタイブラウス" : "オックスフォードシャツ、ネルシャツ、パーカー";
+        } else if (apparentTemp < 18) {
+            return isFemale ? "カットソー、シャツワンピース" : "ロングスリーブTシャツ、ボーダーT";
+        } else if (apparentTemp < 22) {
+            return isFemale ? "ブラウス、七分袖カットソー" : "ブロードシャツ、薄手スウェット";
+        } else if (apparentTemp < 25) {
+            return isFemale ? "サマーニット、シフォンブラウス" : "リネンシャツ、オープンカラーシャツ、半袖T";
+        } else if (apparentTemp < 28) {
+            if (isHumid) return isFemale ? "フレンチスリーブ、接触冷感トップス" : "吸汗速乾ドライTシャツ、ポロシャツ";
+            return isFemale ? "ノースリーブTシャツ、リネンブラウス" : "ビッグシルエットTシャツ、ヘビーウェイトT";
+        } else {
+            if (isHumid) return isFemale ? "キャミソール、涼感ノースリーブ" : "接触冷感エアリズムT、ノースリーブ";
+            return isFemale ? "ノースリーブ、シアートップス" : "機能性Tシャツ、シアサッカーシャツ";
+        }
+    }
+
+    /**
+     * ボトムスを決定（気温を考慮）
+     */
+    private String determineBottom(double apparentTemp, WeatherData weather, String gender) {
+        boolean isFemale = "female".equalsIgnoreCase(gender);
+        
+        if (apparentTemp < 0) {
+            return isFemale ? "裏起毛タイツ＋厚手ロングスカート" : "暖パン、裏起毛デニム、厚手タイツ併用";
+        } else if (apparentTemp < 5) {
+            return isFemale ? "ウールスカート、コーデュロイパンツ" : "コーデュロイパンツ、厚手スラックス";
+        } else if (apparentTemp < 10) {
+            return isFemale ? "ロングパンツ、タイトスカート" : "リジッドデニム、ワークパンツ";
+        } else if (apparentTemp < 15) {
+            return isFemale ? "ワイドパンツ、フレアスカート" : "チノパンツ、カーゴパンツ";
+        } else if (apparentTemp < 18) {
+            return isFemale ? "ストレートデニム、ロングスカート" : "デニムパンツ、ベイカーパンツ";
+        } else if (apparentTemp < 22) {
+            return isFemale ? "テーパードパンツ、プリーツスカート" : "スラックス、ジョガーパンツ";
+        } else if (apparentTemp < 25) {
+            return isFemale ? "リネンパンツ、マキシスカート" : "アンクルパンツ、ライトウェイトパンツ";
+        } else if (apparentTemp < 28) {
+            return isFemale ? "ショートパンツ、サマードレス" : "ショートパンツ、イージーパンツ";
+        } else {
+            return isFemale ? "ショートパンツ、軽量素材スカート" : "リネンショーツ、軽量ショートパンツ";
+        }
+    }
+
+    /**
+     * 小物を決定（気温 + 風速 + UV + 降水を考慮）
+     */
+    private String determineAccessories(double apparentTemp, WeatherData weather, String gender) {
+        List<String> items = new ArrayList<>();
+        boolean isWindy = weather.getWindSpeed() != null && weather.getWindSpeed() > 5.0;
+        boolean isSnowy = "snow".equalsIgnoreCase(weather.getWeatherCondition());
+        boolean isFemale = "female".equalsIgnoreCase(gender);
+        Integer uvIndex = weather.getUvIndex();
+        
+        if (apparentTemp < 0) {
+            items.add(isFemale ? "大判ストール" : "マフラー");
+            items.add("手袋");
+            items.add("ニット帽");
+            if (isWindy) items.add("耳当て");
+            if (isSnowy) items.add("防寒ブーツ");
+        } else if (apparentTemp < 5) {
+            items.add(isFemale ? "ファーマフラー" : "マフラー");
+            items.add("手袋");
+            if (isWindy) items.add("ニット帽");
+        } else if (apparentTemp < 10) {
+            items.add("マフラー（任意）");
+            if (isWindy) items.add("薄手手袋");
+        } else if (apparentTemp < 15) {
+            if (isWindy) items.add(isFemale ? "シルクスカーフ" : "ストール");
+        } else if (apparentTemp >= 25) {
+            if (uvIndex != null && uvIndex >= 6) {
+                items.add(isFemale ? "つば広帽子" : "キャップ");
+                items.add("サングラス");
+                if (isFemale) items.add("日傘");
+            } else if (apparentTemp >= 28) {
+                items.add("帽子推奨");
+            }
+        }
+        
+        return items.isEmpty() ? "不要" : String.join("、", items);
+    }
+
+    /**
+     * レイヤリングを構築（気温を考慮）
+     */
+    private List<String> buildLayers(double apparentTemp, WeatherData weather, String gender) {
+        List<String> layers = new ArrayList<>();
+        boolean isRainy = weather.getPrecipProbability() != null && weather.getPrecipProbability() > 50;
+        boolean isFemale = "female".equalsIgnoreCase(gender);
+        
+        if (apparentTemp < 0) {
+            layers.add(isFemale ? "極暖ヒートテック" : "極暖インナー（ヒートテック等）");
+            layers.add(isFemale ? "厚手タートルニット" : "厚手タートルネックセーター");
+            if (isRainy) {
+                layers.add("防水防寒中綿コート");
+            } else {
+                layers.add("ダウンジャケット");
+            }
+        } else if (apparentTemp < 5) {
+            layers.add("吸湿発熱インナー");
+            layers.add(isFemale ? "アンゴラ・カシミヤセーター" : "カシミヤ・ウールセーター");
+            layers.add(isFemale ? "ロングウールコート" : "ウールチェスターコート");
+        } else if (apparentTemp < 10) {
+            layers.add(isFemale ? "中厚手ブラウス" : "ボタンダウンシャツ");
+            layers.add(isFemale ? "Vネックカーディガン" : "ニットベストまたはカーディガン");
+            layers.add(isFemale ? "キルティングコート" : "ステンカラーコートまたはマウンテンパーカー");
+        } else if (apparentTemp < 15) {
+            layers.add(isFemale ? "ロングスリーブTシャツ" : "ロングスリーブTシャツ");
+            layers.add(isFemale ? "ニットボレロ" : "スウェットパーカー");
+            if (isRainy) {
+                layers.add("シェルジャケット（撥水）");
+            } else {
+                layers.add(isFemale ? "トレンチコート" : "デニムジャケットまたはコーチジャケット");
+            }
+        } else if (apparentTemp < 18) {
+            layers.add(isFemale ? "リブカットソー" : "半袖または長袖Tシャツ");
+            layers.add(isFemale ? "薄手カーディガン" : "トラックジャケットまたは薄手カーディガン");
+        } else if (apparentTemp < 22) {
+            layers.add(isFemale ? "七分袖ブラウス" : "オックスフォードシャツ（袖まくり可）");
+        } else if (apparentTemp < 25) {
+            layers.add(isFemale ? "フレンチスリーブT" : "半袖Tシャツ");
+            layers.add(isFemale ? "シアーシャツ（羽織用）" : "リネンシャツ（冷房対策・羽織用）");
+        } else {
+            layers.add(isFemale ? "涼感ノースリーブ" : "通気性の良い半袖（機能性素材）");
+        }
+        
+        return layers;
+    }
+
+    /**
      * 天候別追加アイテムを決定（仕様書 セクション5）
      */
-    private List<String> determineAdditionalItems(WeatherData weather) {
+    private List<String> determineAdditionalItems(WeatherData weather, User user) {
         List<String> items = new ArrayList<>();
+        String gender = user != null ? user.getGender() : null;
+        boolean isFemale = "female".equalsIgnoreCase(gender);
         
         // 降水対応
         Integer precipProb = weather.getPrecipProbability();
@@ -164,8 +297,8 @@ public class ClothingRecommendationService {
         } else if (precipProb != null) {
             if (precipProb >= 70) {
                 items.add("傘（必須）");
+                items.add(isFemale ? "レインパンプス" : "防水靴");
                 items.add("防水ジャケット");
-                items.add("防水靴");
             } else if (precipProb >= 50) {
                 items.add("折り畳み傘");
                 items.add("防水ジャケット推奨");
@@ -178,9 +311,9 @@ public class ClothingRecommendationService {
         Integer uvIndex = weather.getUvIndex();
         if (uvIndex != null) {
             if (uvIndex >= 8) {
-                items.add("帽子・サングラス・日焼け止め（必須）");
+                items.add(isFemale ? "日傘・UVカットカーディガン（必須）" : "帽子・サングラス・日焼け止め（必須）");
             } else if (uvIndex >= 6) {
-                items.add("帽子・サングラス推奨");
+                items.add(isFemale ? "UVカット手袋・日傘推奨" : "帽子・サングラス推奨");
             } else if (uvIndex >= 3) {
                 items.add("帽子（任意）");
             }
@@ -191,6 +324,7 @@ public class ClothingRecommendationService {
         if (windSpeed != null) {
             if (windSpeed >= 15) {
                 items.add("しっかりした防風アウター（非常に強い風）");
+                if (isFemale) items.add("広がりにくいボトムス推奨");
             } else if (windSpeed >= 10) {
                 items.add("防風ジャケット（強風注意）");
             } else if (windSpeed >= 5) {
@@ -233,32 +367,47 @@ public class ClothingRecommendationService {
     }
 
     /**
-     * メッセージ生成
+     * フォールバック用メッセージ生成
      */
-    private String generateMessage(int confidenceScore, WeatherData weather) {
+    private String generateFallbackMessage(int confidenceScore, WeatherData weather) {
         StringBuilder message = new StringBuilder();
         
+        // 天候別の優先アドバイス
+        boolean isRainy = weather.getPrecipProbability() != null && weather.getPrecipProbability() >= 30;
+        boolean isSnowy = "snow".equalsIgnoreCase(weather.getWeatherCondition());
+        boolean isWindy = weather.getWindSpeed() != null && weather.getWindSpeed() >= 8.0;
+        String condition = weather.getWeatherCondition();
+        
+        if (isSnowy) {
+            message.append("雪が降りやすいため、足元は滑りにくい防水の靴を選び、マフラーや手袋で温かくしてお出かけください。");
+        } else if (isRainy) {
+            message.append("雨の可能性があるため、折りたたみ傘を鞄に入れておくと安心です。濡れても良い服装や、撥水性のあるアウターがおすすめです。");
+        } else if (isWindy) {
+            message.append("風が強く吹くため、体感温度が下がります。風を通さないウィンドブレーカーやコートでしっかりと防風対策を。");
+        } else if ("clear".equalsIgnoreCase(condition)) {
+            message.append("気持ちの良い晴天になります。日差しがある時間は暖かいですが、影に入ると冷えるので調節しやすい格好がベストです。");
+        } else if ("cloudy".equalsIgnoreCase(condition)) {
+            message.append("どんよりとした曇り空です。日差しが届かず気温以上に寒く感じやすいので、一枚多めに羽織ると快適に過ごせます。");
+        } else {
+            message.append("今日の天候に合わせた快適な服装をご提案します。");
+        }
+
         // 気温の日較差を考慮
         if (weather.getMaxTemperature() != null && weather.getMinTemperature() != null) {
             double tempDiff = weather.getMaxTemperature() - weather.getMinTemperature();
-            if (tempDiff > 10) {
-                message.append("日中の気温差が大きいため、脱ぎ着しやすい服装がおすすめです。");
-            } else if (tempDiff > 7) {
-                message.append("朝晩は冷えるので、羽織るものがあると便利です。");
+            if (tempDiff > 8) {
+                message.append(" また、朝晩と日中の寒暖差が激しいため、ストールやカーディガンなど、すぐに着脱できるアイテムが活躍します。");
             }
         }
         
-        // 信頼度に基づくメッセージ
-        if (message.length() > 0) message.append(" ");
-        
+        // 最後に信頼度に基づく結び
+        message.append(" ");
         if (confidenceScore >= 90) {
-            message.append("この服装がおすすめです");
+            message.append("自信を持ってこの組み合わせをおすすめします！");
         } else if (confidenceScore >= 75) {
-            message.append("この服装が適していると思われます");
-        } else if (confidenceScore >= 60) {
-            message.append("参考程度にご検討ください");
+            message.append("この服装なら概ね快適に過ごせるはずです。");
         } else {
-            message.append("複数のオプションを用意することをおすすめします");
+            message.append("天候が不安定なため、状況に合わせて柔軟に調整できるようにしておくと安心です。");
         }
         
         return message.toString();

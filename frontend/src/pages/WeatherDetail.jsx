@@ -32,72 +32,75 @@ function WeatherDetail() {
   };
 
   // 服装提案を取得する関数
-  const fetchClothingRecommendationForDate = async (selectedDateStr, srfData) => {
-    if (!selectedDateStr || !srfData || srfData.length === 0) return
+  const fetchClothingRecommendationForDate = async (selectedDateStr, srfData, mrfData) => {
+    if (!selectedDateStr || !mrfData) return
     
-    // その日の全ての時間帯データを取得
-    const dayData = srfData.filter(item => item.date?.startsWith(selectedDateStr))
+    // その日の時間帯データを取得（srfがある場合）
+    const dayData = srfData ? srfData.filter(item => item.date?.startsWith(selectedDateStr)) : []
     
-    if (dayData.length === 0) {
-      console.warn('選択された日付のデータが見つかりません')
-      return
-    }
+    let clothingWeatherData = {}
     
-    console.log(`${selectedDateStr}の全データ:`, dayData)
-    
-    // 気温の統計を計算
-    const temperatures = dayData.map(d => d.temp).filter(t => t != null)
-    const maxTemp = Math.max(...temperatures)
-    const minTemp = Math.min(...temperatures)
-    const avgTemp = temperatures.reduce((sum, t) => sum + t, 0) / temperatures.length
-    
-    // 湿度・風速の平均
-    const humidities = dayData.map(d => d.rhum).filter(h => h != null)
-    const avgHumidity = humidities.length > 0 
-      ? humidities.reduce((sum, h) => sum + h, 0) / humidities.length 
-      : null
-    
-    const windSpeeds = dayData.map(d => d.wndspd).filter(w => w != null)
-    const avgWindSpeed = windSpeeds.length > 0
-      ? windSpeeds.reduce((sum, w) => sum + w, 0) / windSpeeds.length
-      : null
-    
-    // 最も多い天気状態を判定
-    const weatherCodes = dayData.map(d => d.wx).filter(w => w != null)
-    const weatherCodeCount = {}
-    weatherCodes.forEach(code => {
-      weatherCodeCount[code] = (weatherCodeCount[code] || 0) + 1
-    })
-    const dominantWeatherCode = Object.keys(weatherCodeCount).reduce((a, b) => 
-      weatherCodeCount[a] > weatherCodeCount[b] ? a : b, weatherCodes[0]
-    )
-    
-    // 降水確率の最大値
-    const precipProbs = dayData.map(d => d.pop).filter(p => p != null)
-    const maxPrecipProb = precipProbs.length > 0 ? Math.max(...precipProbs) : null
-    
-    console.log('気温統計:', { maxTemp, minTemp, avgTemp })
-    
-    setClothingLoading(true)
-    setClothingError(null)
-    
-    // WeatherDataオブジェクトを作成（平均気温を使用）
-    const clothingWeatherData = {
-      temperature: avgTemp,
-      maxTemperature: maxTemp,
-      minTemperature: minTemp,
-      humidity: avgHumidity,
-      windSpeed: avgWindSpeed,
-      weatherCondition: determineWeatherCondition(parseInt(dominantWeatherCode)),
-      precipProbability: maxPrecipProb,
-      uvIndex: null,
-      dateTime: dayData[0].date
+    if (dayData.length > 0) {
+      // srf（詳細データ）がある場合は統計を計算
+      const temperatures = dayData.map(d => d.temp).filter(t => t != null)
+      const maxTemp = Math.max(...temperatures)
+      const minTemp = Math.min(...temperatures)
+      const avgTemp = temperatures.reduce((sum, t) => sum + t, 0) / temperatures.length
+      
+      const humidities = dayData.map(d => d.rhum).filter(h => h != null)
+      const avgHumidity = humidities.length > 0 
+        ? humidities.reduce((sum, h) => sum + h, 0) / humidities.length 
+        : null
+      
+      const windSpeeds = dayData.map(d => d.wndspd).filter(w => w != null)
+      const avgWindSpeed = windSpeeds.length > 0
+        ? windSpeeds.reduce((sum, w) => sum + w, 0) / windSpeeds.length
+        : null
+      
+      const weatherCodes = dayData.map(d => d.wx).filter(w => w != null)
+      const weatherCodeCount = {}
+      weatherCodes.forEach(code => {
+        weatherCodeCount[code] = (weatherCodeCount[code] || 0) + 1
+      })
+      const dominantWeatherCode = Object.keys(weatherCodeCount).reduce((a, b) => 
+        weatherCodeCount[a] > weatherCodeCount[b] ? a : b, weatherCodes[0]
+      )
+      
+      const precipProbs = dayData.map(d => calculatePrecipitationProb(d, mrfData))
+      const maxPrecipProb = precipProbs.length > 0 ? Math.max(...precipProbs) : null
+
+      clothingWeatherData = {
+        temperature: avgTemp,
+        maxTemperature: maxTemp,
+        minTemperature: minTemp,
+        humidity: avgHumidity,
+        windSpeed: avgWindSpeed,
+        weatherCondition: determineWeatherCondition(parseInt(dominantWeatherCode)),
+        precipProbability: maxPrecipProb,
+        uvIndex: null,
+        dateTime: dayData[0].date
+      }
+    } else {
+      // srfがない場合、mrf（日別要約）を使用
+      clothingWeatherData = {
+        temperature: (mrfData.maxtemp + mrfData.mintemp) / 2,
+        maxTemperature: mrfData.maxtemp,
+        minTemperature: mrfData.mintemp,
+        humidity: 60, // デフォルト
+        windSpeed: 3.0, // デフォルト
+        weatherCondition: determineWeatherCondition(mrfData.wx),
+        precipProbability: mrfData.pop,
+        uvIndex: null,
+        dateTime: mrfData.date
+      }
     }
     
     console.log('服装提案リクエストデータ:', clothingWeatherData)
     
+    setClothingLoading(true)
+    setClothingError(null)
+    
     const result = await clothingService.getClothingRecommendationByWeather(clothingWeatherData)
-    console.log('服装提案取得結果:', result)
     
     if (result.success) {
       setClothingRecommendation(result.data)
@@ -108,16 +111,55 @@ function WeatherDetail() {
     setClothingLoading(false)
   }
 
+  // 天気データから降水確率を計算 (srfにpopがないため、wxとprec、mrfのpopから推定)
+  const calculatePrecipitationProb = (data, mrfData) => {
+    if (!data) return 0;
+    
+    // APIから有効な値が来ている場合は優先して使用
+    if (data.pop !== undefined && data.pop !== -99 && data.pop !== null) {
+      return data.pop;
+    }
+
+    // 中期予報(mrf)の当日の降水確率を取得（ベース値として使用）
+    const dailyBasePop = (mrfData && mrfData.pop !== undefined && mrfData.pop !== -99) ? mrfData.pop : 0;
+    
+    const prec = data.prec || 0;
+    const wx = parseInt(data.wx) || 100;
+
+    // 1. 降水がある時間帯（0.1mm以上）は、確実に雨/雪なので高い確率に固定
+    if (prec > 0) {
+        // 一般的な天気予報の表示に合わせ、10%刻み（90%または100%）に調整します
+        return prec >= 1.0 ? 100 : 90;
+    }
+
+    // 2. 予報コード(wx)から判定
+    const isRain = [102, 106, 202, 203, 206, 207, 208, 300, 301, 302, 303, 308, 309, 310, 311].includes(wx);
+    const isSnow = [103, 104, 105, 107, 108, 204, 205, 209, 210, 211, 400, 401, 402, 403, 405, 406, 407, 408, 409].includes(wx);
+
+    if (isRain || isSnow) {
+        return Math.max(dailyBasePop, 70); 
+    }
+
+    if ([101, 200, 201].includes(wx) || (wx >= 200 && wx < 300)) {
+        return dailyBasePop;
+    }
+
+    if (wx === 100) return 0;
+    return Math.min(dailyBasePop, 10);
+  }
+
   // 天気コードから天候状態を判定
   const determineWeatherCondition = (wx) => {
     if (!wx) return 'unknown'
-    switch (wx) {
-      case 1: return 'clear'
-      case 2: return 'cloudy'
-      case 3: return 'rain'
-      case 4: return 'snow'
-      default: return 'unknown'
-    }
+    const code = parseInt(wx)
+    const isRain = [102, 106, 202, 203, 206, 207, 208, 300, 301, 302, 303, 308, 309, 310, 311].includes(code);
+    const isSnow = [103, 104, 105, 107, 108, 204, 205, 209, 210, 211, 400, 401, 402, 403, 405, 406, 407, 408, 409].includes(code);
+    
+    if (isRain) return 'rain';
+    if (isSnow) return 'snow';
+    if (code === 100) return 'clear';
+    if (code >= 101 && code < 300) return 'cloudy';
+    return 'unknown'
   }
 
   useEffect(() => {
@@ -166,8 +208,8 @@ function WeatherDetail() {
     console.log('srfData件数:', srfData.length)
     console.log('srfData:', srfData)
     
-    if (selectedDateStr && srfData.length > 0) {
-      fetchClothingRecommendationForDate(selectedDateStr, srfData)
+    if (selectedDateStr && (srfData.length > 0 || selectedDayData)) {
+      fetchClothingRecommendationForDate(selectedDateStr, srfData, selectedDayData)
     }
   }, [weather, selectedDateIndex])
 
@@ -198,68 +240,121 @@ function WeatherDetail() {
   // APIレスポンスからデータを取得
   const wxData = weather.wxdata?.[0]
   const weeklyForecast = wxData?.mrf || []
-  const selectedDayData = weeklyForecast[selectedDateIndex]
   
-  // 選択された日付のsrfデータを取得
-  const selectedDateStr = selectedDayData?.date?.split('T')[0]
-  const currentData = wxData?.srf?.find(item => item.date?.startsWith(selectedDateStr)) || wxData?.srf?.[0]
-  const todaySummary = selectedDayData || wxData?.mrf?.[0]
-  
-  if (!wxData || !currentData || !todaySummary) {
+  if (!wxData || weeklyForecast.length === 0) {
     return (
       <div className="weather-detail">
         <Header />
         <div className="error-container">
-          <p>天気データが不完全です</p>
+          <p>天気データが見つかりません</p>
           <button onClick={() => navigate('/home')}>ホームに戻る</button>
         </div>
       </div>
     )
   }
 
+  const selectedDayData = weeklyForecast[selectedDateIndex] || weeklyForecast[0]
+  
+  // 選択された日付のsrfデータを取得
+  const selectedDateStr = selectedDayData?.date?.split(/[ T]/)[0] || ''
+  const dayDataFiltered = (wxData?.srf || []).filter(item => item.date && item.date.startsWith(selectedDateStr))
+  
+  const currentData = dayDataFiltered.find(item => {
+    if (!item.date) return false
+    const parts = item.date.split(/[ T]/)
+    if (parts.length < 2) return false
+    const hour = parseInt(parts[1].split(':')[0])
+    return hour === new Date().getHours()
+  }) || dayDataFiltered[0] || wxData?.srf?.[0]
+  
+  const todaySummary = selectedDayData
+
+  if (!currentData || !todaySummary) {
+    return (
+      <div className="weather-detail">
+        <Header />
+        <div className="error-container">
+          <p>詳細な天気データが不完全です</p>
+          <button onClick={() => navigate('/home')}>ホームに戻る</button>
+        </div>
+      </div>
+    )
+  }
+
+  // 統計値の計算（選択された日の平均値など）
+  const getDayStats = () => {
+    if (!dayDataFiltered || dayDataFiltered.length === 0) return { humidity: null, windSpeed: null }
+    
+    const validHumidities = dayDataFiltered.map(d => d.rhum).filter(h => h != null)
+    const avgHum = validHumidities.length > 0 
+      ? Math.round(validHumidities.reduce((a, b) => a + b, 0) / validHumidities.length) 
+      : null
+    
+    const validWindSpeeds = dayDataFiltered.map(d => d.wndspd).filter(w => w != null)
+    const avgWind = validWindSpeeds.length > 0
+      ? (validWindSpeeds.reduce((a, b) => a + b, 0) / validWindSpeeds.length).toFixed(1)
+      : null
+      
+    return { humidity: avgHum, windSpeed: avgWind }
+  }
+
+  const dayStats = getDayStats()
+
   // 天気コードから天気説明を取得
   const getWeatherDescription = (wxCode) => {
     const descriptions = {
-      100: '晴れ',
-      101: 'くもり',
-      102: '雨',
-      103: '雪',
-      104: 'みぞれ',
-      105: 'あられ',
-      200: '晴時々くもり',
-      201: 'くもり時々晴',
-      202: 'くもり一時雨',
-      203: '雨一時くもり',
-    }
-    return descriptions[wxCode] || '晴れ'
+      100: '晴れ', 101: 'くもり', 102: '雨', 103: '雪', 104: 'みぞれ', 105: 'あられ',
+      106: '雨', 107: 'みぞれ', 108: '雪',
+      200: '晴時々くもり', 201: 'くもり時々晴', 202: 'くもり一時雨', 203: '雨一時くもり',
+      204: 'くもり一時雪', 205: '雪一時くもり', 206: '雨時々くもり', 207: 'くもり時々雨',
+      208: '雨時々晴', 209: '雪時々くもり', 210: 'くもり時々雪', 211: '雪時々晴'
+    };
+    if (descriptions[wxCode]) return descriptions[wxCode];
+    if (wxCode >= 300 && wxCode < 400) return '雨';
+    if (wxCode >= 400 && wxCode < 500) return '雪';
+    return '晴れ';
   }
 
   // 天気コードから絵文字を取得
   const getWeatherEmoji = (wxCode) => {
     const emojis = {
-      100: '☀️',
-      101: '⛅',
-      102: '🌧️',
-      103: '❄️',
-      104: '🌨️',
-      105: '🌨️',
-      200: '🌤️',
-      201: '⛅',
-      202: '🌦️',
-      203: '🌧️',
-    }
-    return emojis[wxCode] || '☀️'
+      100: '☀️', 101: '⛅', 102: '🌧️', 103: '❄️', 104: '🌨️', 105: '🌨️',
+      200: '🌤️', 201: '⛅', 202: '🌦️', 203: '🌧️', 204: '🌨️', 205: '❄️'
+    };
+    if (emojis[wxCode]) return emojis[wxCode];
+    if (wxCode >= 300 && wxCode < 400) return '🌧️';
+    if (wxCode >= 400 && wxCode < 500) return '❄️';
+    return '☀️';
   }
 
   // 時間ごとの天気データを準備
   const hourlyData = Array.from({ length: 24 }, (_, i) => {
-    const hour = i
-    const temp = currentData.temp + Math.sin(i / 3) * 5
-    return {
-      hour: `${hour}:00`,
-      temp: Math.round(temp),
-      condition: i >= 6 && i <= 18 ? '晴れ' : '夜',
-      precipitation: Math.max(0, Math.round(Math.random() * 30))
+    const targetHour = i
+    // 選択された日付（selectedDateStr）かつ 対象時間（targetHour）のデータをsrfから探す
+    const targetData = wxData?.srf?.find(item => {
+      if (!item.date) return false
+      const itemDate = new Date(item.date)
+      const itemHour = itemDate.getHours()
+      return item.date.startsWith(selectedDateStr) && itemHour === targetHour
+    })
+
+    if (targetData) {
+      return {
+        hour: `${targetHour}:00`,
+        temp: Math.round(targetData.temp),
+        condition: getWeatherDescription(targetData.wx),
+        icon: getWeatherEmoji(targetData.wx),
+        precipitation: calculatePrecipitationProb(targetData, todaySummary)
+      }
+    } else {
+      const isDaytime = i >= 6 && i <= 18;
+      return {
+        hour: `${i}:00`,
+        temp: Math.round(todaySummary.maxtemp - Math.abs(i - 14) * 0.5),
+        condition: isDaytime ? '晴れ' : '夜',
+        icon: isDaytime ? '☀️' : '🌙',
+        precipitation: todaySummary.pop || 0
+      }
     }
   })
 
@@ -276,14 +371,13 @@ function WeatherDetail() {
       return currentData.wx
     }
     
-    const dayData = wxData.srf.filter(item => item.date?.startsWith(selectedDateStr))
-    if (dayData.length === 0) {
+    if (dayDataFiltered.length === 0) {
       return todaySummary.wx
     }
     
     // 天気コードの出現頻度をカウント
     const wxCount = {}
-    dayData.forEach(item => {
+    dayDataFiltered.forEach(item => {
       if (item.wx) {
         wxCount[item.wx] = (wxCount[item.wx] || 0) + 1
       }
@@ -362,15 +456,27 @@ function WeatherDetail() {
             <div className="current-details-grid">
               <div className="detail-item">
                 <span className="detail-label">降水確率</span>
-                <span className="detail-value">{selectedDateIndex === 0 ? (currentData.pop || 0) : todaySummary.pop}%</span>
+                <span className="detail-value">
+                  {selectedDateIndex === 0 
+                    ? calculatePrecipitationProb(currentData, todaySummary) 
+                    : calculatePrecipitationProb({pop: todaySummary.pop}, todaySummary)}%
+                </span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">湿度</span>
-                <span className="detail-value">{selectedDateIndex === 0 ? currentData.rhum : '-'}%</span>
+                <span className="detail-value">
+                  {selectedDateIndex === 0 
+                    ? (currentData?.rhum != null ? `${currentData.rhum}%` : '---') 
+                    : (dayStats.humidity != null ? `${dayStats.humidity}%` : '---')}
+                </span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">風速</span>
-                <span className="detail-value">{selectedDateIndex === 0 ? currentData.wndspd : '-'}m/s</span>
+                <span className="detail-value">
+                  {selectedDateIndex === 0 
+                    ? (currentData?.wndspd != null ? `${currentData.wndspd}m/s` : '---') 
+                    : (dayStats.windSpeed != null ? `${dayStats.windSpeed}m/s` : '---')}
+                </span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">最高/最低</span>
@@ -382,13 +488,18 @@ function WeatherDetail() {
 
         {/* 24時間予報 */}
         <div className="hourly-forecast-section">
-          <h2>24時間予報</h2>
+          <div className="section-header-with-note">
+            <h2>24時間予報</h2>
+            {dayDataFiltered.length === 0 && (
+              <span className="forecast-note">※4日後以降は日別データからの推定値です</span>
+            )}
+          </div>
           <div className="hourly-scroll-container">
             {hourlyData.map((data, index) => (
               <div key={index} className="hourly-item">
                 <div className="hourly-time">{data.hour}</div>
                 <div className="hourly-icon">
-                  {data.condition === '晴れ' ? '☀️' : '🌙'}
+                  {data.icon}
                 </div>
                 <div className="hourly-temp">{data.temp}°</div>
                 <div className="hourly-precip">{data.precipitation}%</div>
@@ -494,12 +605,20 @@ function WeatherDetail() {
           <div className="clothing-recommendation-section">
             <h2>おすすめの服装</h2>
             
+            {/* 一言メッセージ */}
+            {clothingRecommendation.message && (
+              <div className="clothing-advice-message">
+                <div className="advice-icon">💡</div>
+                <div className="advice-text">{clothingRecommendation.message}</div>
+              </div>
+            )}
+            
             <div className="recommendation-confidence">
               <span className="stars">
                 {'★'.repeat(clothingService.getStarRating(clothingRecommendation.confidenceScore))}
                 {'☆'.repeat(5 - clothingService.getStarRating(clothingRecommendation.confidenceScore))}
               </span>
-              <span className="confidence-message">{clothingRecommendation.message}</span>
+              <span className="confidence-label">信頼度</span>
             </div>
 
             <div className="temp-comparison">
