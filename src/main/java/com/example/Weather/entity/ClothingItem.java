@@ -3,6 +3,7 @@ package com.example.Weather.entity;
 import jakarta.persistence.*;
 import lombok.Data;
 import java.time.LocalDateTime;
+import java.util.Set;
 
 @Data
 @Entity
@@ -28,6 +29,11 @@ public class ClothingItem {
 
     private String color; // AIで解析された色
     private String styleDescription; // AIによる詳細説明
+
+    @ElementCollection
+    @CollectionTable(name = "clothing_item_scenes", joinColumns = @JoinColumn(name = "clothing_item_id"))
+    @Column(name = "scene")
+    private Set<String> scenes; // 通勤・通学, デート, アウトドア 等
 
     private LocalDateTime createdAt;
 

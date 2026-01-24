@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/closet")
@@ -32,14 +33,14 @@ public class ClothingItemController {
     public ClothingItemResponse addClothingItemWithImage(
             @RequestParam("type") String type,
             @RequestParam("size") String size,
+            @RequestParam(value = "scenes", required = false) Set<String> scenes,
             @RequestParam(value = "image", required = false) MultipartFile image,
-            HttpServletRequest request
-    ) throws IOException {
+            HttpServletRequest request) throws IOException {
         Long userId = (Long) request.getAttribute("userId");
         if (userId == null) {
             throw new RuntimeException("Unauthorized");
         }
-        return clothingItemService.saveItemWithImage(userId, type, size, image);
+        return clothingItemService.saveItemWithImage(userId, type, size, scenes, image);
     }
 
     @GetMapping

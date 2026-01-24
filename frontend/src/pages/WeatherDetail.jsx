@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import { weatherService } from '../services/weatherService'
 import { geocodeService } from '../services/geocodeService'
+import { generateOutfitSets, getScenesForItem, SCENES } from '../utils/outfitGenerator'
 import clothingService from '../services/clothingService'
 import './WeatherDetail.css'
 
@@ -20,6 +21,7 @@ function WeatherDetail() {
   const [clothingLoading, setClothingLoading] = useState(false)
   const [clothingError, setClothingError] = useState(null)
   const [needsProfile, setNeedsProfile] = useState(false)
+  const [selectedScene, setSelectedScene] = useState('すべて')
 
   // roleからラベルを取得
   const getRoleLabel = (role) => {
@@ -34,38 +36,38 @@ function WeatherDetail() {
   // 服装提案を取得する関数
   const fetchClothingRecommendationForDate = async (selectedDateStr, srfData, mrfData) => {
     if (!selectedDateStr || !mrfData) return
-    
+
     // その日の時間帯データを取得（srfがある場合）
     const dayData = srfData ? srfData.filter(item => item.date?.startsWith(selectedDateStr)) : []
-    
+
     let clothingWeatherData = {}
-    
+
     if (dayData.length > 0) {
       // srf（詳細データ）がある場合は統計を計算
       const temperatures = dayData.map(d => d.temp).filter(t => t != null)
       const maxTemp = Math.max(...temperatures)
       const minTemp = Math.min(...temperatures)
       const avgTemp = temperatures.reduce((sum, t) => sum + t, 0) / temperatures.length
-      
+
       const humidities = dayData.map(d => d.rhum).filter(h => h != null)
-      const avgHumidity = humidities.length > 0 
-        ? humidities.reduce((sum, h) => sum + h, 0) / humidities.length 
+      const avgHumidity = humidities.length > 0
+        ? humidities.reduce((sum, h) => sum + h, 0) / humidities.length
         : null
-      
+
       const windSpeeds = dayData.map(d => d.wndspd).filter(w => w != null)
       const avgWindSpeed = windSpeeds.length > 0
         ? windSpeeds.reduce((sum, w) => sum + w, 0) / windSpeeds.length
         : null
-      
+
       const weatherCodes = dayData.map(d => d.wx).filter(w => w != null)
       const weatherCodeCount = {}
       weatherCodes.forEach(code => {
         weatherCodeCount[code] = (weatherCodeCount[code] || 0) + 1
       })
-      const dominantWeatherCode = Object.keys(weatherCodeCount).reduce((a, b) => 
+      const dominantWeatherCode = Object.keys(weatherCodeCount).reduce((a, b) =>
         weatherCodeCount[a] > weatherCodeCount[b] ? a : b, weatherCodes[0]
       )
-      
+
       const precipProbs = dayData.map(d => calculatePrecipitationProb(d, mrfData))
       const maxPrecipProb = precipProbs.length > 0 ? Math.max(...precipProbs) : null
 
@@ -94,14 +96,14 @@ function WeatherDetail() {
         dateTime: mrfData.date
       }
     }
-    
+
     console.log('服装提案リクエストデータ:', clothingWeatherData)
-    
+
     setClothingLoading(true)
     setClothingError(null)
-    
-    const result = await clothingService.getClothingRecommendationByWeather(clothingWeatherData)
-    
+
+    const result = await clothingService.getClothingRecommendationByWeather(clothingWeatherData, selectedScene)
+
     if (result.success) {
       setClothingRecommendation(result.data)
     } else {
@@ -114,7 +116,7 @@ function WeatherDetail() {
   // 天気データから降水確率を計算 (srfにpopがないため、wxとprec、mrfのpopから推定)
   const calculatePrecipitationProb = (data, mrfData) => {
     if (!data) return 0;
-    
+
     // APIから有効な値が来ている場合は優先して使用
     if (data.pop !== undefined && data.pop !== -99 && data.pop !== null) {
       return data.pop;
@@ -122,14 +124,14 @@ function WeatherDetail() {
 
     // 中期予報(mrf)の当日の降水確率を取得（ベース値として使用）
     const dailyBasePop = (mrfData && mrfData.pop !== undefined && mrfData.pop !== -99) ? mrfData.pop : 0;
-    
+
     const prec = data.prec || 0;
     const wx = parseInt(data.wx) || 100;
 
     // 1. 降水がある時間帯（0.1mm以上）は、確実に雨/雪なので高い確率に固定
     if (prec > 0) {
-        // 一般的な天気予報の表示に合わせ、10%刻み（90%または100%）に調整します
-        return prec >= 1.0 ? 100 : 90;
+      // 一般的な天気予報の表示に合わせ、10%刻み（90%または100%）に調整します
+      return prec >= 1.0 ? 100 : 90;
     }
 
     // 2. 予報コード(wx)から判定
@@ -137,11 +139,11 @@ function WeatherDetail() {
     const isSnow = [103, 104, 105, 107, 108, 204, 205, 209, 210, 211, 400, 401, 402, 403, 405, 406, 407, 408, 409].includes(wx);
 
     if (isRain || isSnow) {
-        return Math.max(dailyBasePop, 70); 
+      return Math.max(dailyBasePop, 70);
     }
 
     if ([101, 200, 201].includes(wx) || (wx >= 200 && wx < 300)) {
-        return dailyBasePop;
+      return dailyBasePop;
     }
 
     if (wx === 100) return 0;
@@ -154,7 +156,7 @@ function WeatherDetail() {
     const code = parseInt(wx)
     const isRain = [102, 106, 202, 203, 206, 207, 208, 300, 301, 302, 303, 308, 309, 310, 311].includes(code);
     const isSnow = [103, 104, 105, 107, 108, 204, 205, 209, 210, 211, 400, 401, 402, 403, 405, 406, 407, 408, 409].includes(code);
-    
+
     if (isRain) return 'rain';
     if (isSnow) return 'snow';
     if (code === 100) return 'clear';
@@ -194,24 +196,24 @@ function WeatherDetail() {
   // 天気データが取得できたら、選択された日付の服装提案を取得
   useEffect(() => {
     if (!weather) return
-    
+
     const wxData = weather.wxdata?.[0]
     const weeklyForecast = wxData?.mrf || []
     const selectedDayData = weeklyForecast[selectedDateIndex]
     const selectedDateStr = selectedDayData?.date?.split('T')[0]
     const srfData = wxData?.srf || []
-    
+
     console.log('=== 服装提案取得開始 ===')
     console.log('selectedDateIndex:', selectedDateIndex)
     console.log('selectedDayData:', selectedDayData)
     console.log('selectedDateStr:', selectedDateStr)
     console.log('srfData件数:', srfData.length)
     console.log('srfData:', srfData)
-    
+
     if (selectedDateStr && (srfData.length > 0 || selectedDayData)) {
       fetchClothingRecommendationForDate(selectedDateStr, srfData, selectedDayData)
     }
-  }, [weather, selectedDateIndex])
+  }, [weather, selectedDateIndex, selectedScene])
 
   if (loading) {
     return (
@@ -240,7 +242,7 @@ function WeatherDetail() {
   // APIレスポンスからデータを取得
   const wxData = weather.wxdata?.[0]
   const weeklyForecast = wxData?.mrf || []
-  
+
   if (!wxData || weeklyForecast.length === 0) {
     return (
       <div className="weather-detail">
@@ -254,11 +256,11 @@ function WeatherDetail() {
   }
 
   const selectedDayData = weeklyForecast[selectedDateIndex] || weeklyForecast[0]
-  
+
   // 選択された日付のsrfデータを取得
   const selectedDateStr = selectedDayData?.date?.split(/[ T]/)[0] || ''
   const dayDataFiltered = (wxData?.srf || []).filter(item => item.date && item.date.startsWith(selectedDateStr))
-  
+
   const currentData = dayDataFiltered.find(item => {
     if (!item.date) return false
     const parts = item.date.split(/[ T]/)
@@ -266,7 +268,7 @@ function WeatherDetail() {
     const hour = parseInt(parts[1].split(':')[0])
     return hour === new Date().getHours()
   }) || dayDataFiltered[0] || wxData?.srf?.[0]
-  
+
   const todaySummary = selectedDayData
 
   if (!currentData || !todaySummary) {
@@ -284,17 +286,17 @@ function WeatherDetail() {
   // 統計値の計算（選択された日の平均値など）
   const getDayStats = () => {
     if (!dayDataFiltered || dayDataFiltered.length === 0) return { humidity: null, windSpeed: null }
-    
+
     const validHumidities = dayDataFiltered.map(d => d.rhum).filter(h => h != null)
-    const avgHum = validHumidities.length > 0 
-      ? Math.round(validHumidities.reduce((a, b) => a + b, 0) / validHumidities.length) 
+    const avgHum = validHumidities.length > 0
+      ? Math.round(validHumidities.reduce((a, b) => a + b, 0) / validHumidities.length)
       : null
-    
+
     const validWindSpeeds = dayDataFiltered.map(d => d.wndspd).filter(w => w != null)
     const avgWind = validWindSpeeds.length > 0
       ? (validWindSpeeds.reduce((a, b) => a + b, 0) / validWindSpeeds.length).toFixed(1)
       : null
-      
+
     return { humidity: avgHum, windSpeed: avgWind }
   }
 
@@ -370,11 +372,11 @@ function WeatherDetail() {
     if (selectedDateIndex === 0 || !selectedDateStr || !wxData?.srf) {
       return currentData.wx
     }
-    
+
     if (dayDataFiltered.length === 0) {
       return todaySummary.wx
     }
-    
+
     // 天気コードの出現頻度をカウント
     const wxCount = {}
     dayDataFiltered.forEach(item => {
@@ -382,7 +384,7 @@ function WeatherDetail() {
         wxCount[item.wx] = (wxCount[item.wx] || 0) + 1
       }
     })
-    
+
     // 最も多い天気コードを取得
     let maxCount = 0
     let mostFrequentWx = todaySummary.wx
@@ -392,7 +394,7 @@ function WeatherDetail() {
         mostFrequentWx = parseInt(wx)
       }
     }
-    
+
     return mostFrequentWx
   }
 
@@ -401,12 +403,12 @@ function WeatherDetail() {
   return (
     <div className="weather-detail">
       <Header />
-      
+
       <div className="detail-container">
         <div className="detail-header">
           <button className="back-button" onClick={() => navigate('/home')}>
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M19 12H5M12 19l-7-7 7-7"/>
+              <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </button>
           <div className="location-info">
@@ -447,7 +449,7 @@ function WeatherDetail() {
           <div className="current-weather-card">
             <div className="weather-emoji-large">{getWeatherEmoji(displayWeather)}</div>
             <div className="current-temp-large">
-              {selectedDateIndex === 0 
+              {selectedDateIndex === 0
                 ? `${Math.round(currentData.temp)}°C`
                 : `${Math.round((todaySummary.maxtemp + todaySummary.mintemp) / 2)}°C`
               }
@@ -457,24 +459,24 @@ function WeatherDetail() {
               <div className="detail-item">
                 <span className="detail-label">降水確率</span>
                 <span className="detail-value">
-                  {selectedDateIndex === 0 
-                    ? calculatePrecipitationProb(currentData, todaySummary) 
-                    : calculatePrecipitationProb({pop: todaySummary.pop}, todaySummary)}%
+                  {selectedDateIndex === 0
+                    ? calculatePrecipitationProb(currentData, todaySummary)
+                    : calculatePrecipitationProb({ pop: todaySummary.pop }, todaySummary)}%
                 </span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">湿度</span>
                 <span className="detail-value">
-                  {selectedDateIndex === 0 
-                    ? (currentData?.rhum != null ? `${currentData.rhum}%` : '---') 
+                  {selectedDateIndex === 0
+                    ? (currentData?.rhum != null ? `${currentData.rhum}%` : '---')
                     : (dayStats.humidity != null ? `${dayStats.humidity}%` : '---')}
                 </span>
               </div>
               <div className="detail-item">
                 <span className="detail-label">風速</span>
                 <span className="detail-value">
-                  {selectedDateIndex === 0 
-                    ? (currentData?.wndspd != null ? `${currentData.wndspd}m/s` : '---') 
+                  {selectedDateIndex === 0
+                    ? (currentData?.wndspd != null ? `${currentData.wndspd}m/s` : '---')
                     : (dayStats.windSpeed != null ? `${dayStats.windSpeed}m/s` : '---')}
                 </span>
               </div>
@@ -520,7 +522,7 @@ function WeatherDetail() {
               {/* 0°基準線（強調） */}
               <line x1="50" y1="130" x2="750" y2="130" stroke="#FF6B9D" strokeWidth="2" strokeDasharray="4,4" />
               <line x1="50" y1="170" x2="750" y2="170" stroke="#e0e0e0" strokeWidth="1" />
-              
+
               {/* 温度ライン */}
               <polyline
                 points={hourlyData.map((d, i) => {
@@ -532,7 +534,7 @@ function WeatherDetail() {
                 stroke="#FF6B9D"
                 strokeWidth="3"
               />
-              
+
               {/* 温度ポイント */}
               {hourlyData.map((d, i) => {
                 const x = 50 + (i * 700 / 23)
@@ -548,7 +550,7 @@ function WeatherDetail() {
                   </g>
                 )
               })}
-              
+
               {/* Y軸ラベル */}
               <text x="40" y="15" textAnchor="end" fontSize="12" fill="#666">30°</text>
               <text x="40" y="55" textAnchor="end" fontSize="12" fill="#666">20°</text>
@@ -567,8 +569,8 @@ function WeatherDetail() {
               <div key={i} className="precip-bar-item">
                 <div className="precip-value">{d.precipitation}%</div>
                 <div className="precip-bar-container">
-                  <div 
-                    className="precip-bar-fill" 
+                  <div
+                    className="precip-bar-fill"
                     style={{ height: `${d.precipitation}%` }}
                   ></div>
                 </div>
@@ -592,7 +594,7 @@ function WeatherDetail() {
             <div className="error-message">
               <p>{clothingError}</p>
               {needsProfile && (
-                <button 
+                <button
                   className="profile-button"
                   onClick={() => navigate('/account')}
                 >
@@ -604,7 +606,20 @@ function WeatherDetail() {
         ) : clothingRecommendation ? (
           <div className="clothing-recommendation-section">
             <h2>おすすめの服装</h2>
-            
+
+            {/* シーン選択ボタン (ここに移動) */}
+            <div className="scene-selector" style={{ marginBottom: '20px' }}>
+              {SCENES.map(scene => (
+                <button
+                  key={scene}
+                  className={`scene-btn ${selectedScene === scene ? 'active' : ''}`}
+                  onClick={() => setSelectedScene(scene)}
+                >
+                  {scene}
+                </button>
+              ))}
+            </div>
+
             {/* 一言メッセージ */}
             {clothingRecommendation.message && (
               <div className="clothing-advice-message">
@@ -612,7 +627,7 @@ function WeatherDetail() {
                 <div className="advice-text">{clothingRecommendation.message}</div>
               </div>
             )}
-            
+
             <div className="recommendation-confidence">
               <span className="stars">
                 {'★'.repeat(clothingService.getStarRating(clothingRecommendation.confidenceScore))}
@@ -633,14 +648,14 @@ function WeatherDetail() {
             </div>
             <p className="temp-note">
               {clothingService.getTemperatureDifference(
-                clothingRecommendation.actualTemperature, 
+                clothingRecommendation.actualTemperature,
                 clothingRecommendation.apparentTemperature
               )}
             </p>
 
             <div className="clothing-category">
               <h3>{clothingRecommendation.clothing.category}</h3>
-              
+
               <div className="clothing-items">
                 {clothingRecommendation.clothing.outer && (
                   <div className="item-row">
@@ -714,63 +729,107 @@ function WeatherDetail() {
               </div>
             )}
 
-            {/* クローゼットからの提案 */}
-            <div className="closet-recommendations">
-              <h3><span>🧥</span> あなたのクローゼットからのおすすめ</h3>
-              {clothingRecommendation.closetRecommendations && clothingRecommendation.closetRecommendations.length > 0 ? (
-                <div className="closet-groups-wrapper">
-                  {(() => {
-                    const grouped = clothingRecommendation.closetRecommendations.reduce((acc, item) => {
+            {/* クローゼットからの提案 (「すべて」の場合のみ表示) */}
+            {selectedScene === 'すべて' && (
+              <div className="closet-recommendations">
+                <h3><span>🧥</span> あなたのクローゼットからのおすすめコーデ</h3>
+
+                {(() => {
+                  const allItems = clothingRecommendation.closetRecommendations;
+                  let items = allItems;
+
+                  // Filter by scene (redundant now if we only show for 'All', but safe to keep or simplify)
+                  // If we only show for 'All', we don't need to filter by scene anymore inside here, 
+                  // BUT the user might mean "When 'All' is selected, show everything".
+                  // Actually, 'All' scene usually means showing all appropriate items.
+                  // I'll keep the logic simple: Just hide the whole block if not 'すべて'.
+
+                  if (!items || items.length === 0) {
+                    return (
+                      <div className="no-closet-items">
+                        <p>ピッタリの服が見つかりませんでした。</p>
+                        <button className="go-to-closet-btn" onClick={() => navigate('/closet')}>
+                          クローゼットへ服を登録する
+                        </button>
+                      </div>
+                    );
+                  }
+
+                  // Generate sets
+                  const sets = generateOutfitSets(items, 3);
+
+                  if (sets.length === 0) {
+                    // Fallback to existing list view
+                    const grouped = items.reduce((acc, item) => {
                       const cat = item.category || 'その他';
                       if (!acc[cat]) acc[cat] = [];
                       acc[cat].push(item);
                       return acc;
                     }, {});
-                    
                     const order = ["アウター", "トップス", "ボトムス", "ワンピース", "小物", "その他"];
-                    
-                    return order
-                      .filter(cat => grouped[cat])
-                      .map(category => (
-                        <div key={category} className="closet-category-group">
-                          <div className="closet-category-header">
-                            <span className="category-label">{category}</span>
-                            <div className="category-line"></div>
-                          </div>
-                          <div className="closet-items-list">
-                            {grouped[category].map((item, idx) => (
-                              <React.Fragment key={item.id}>
-                                {idx > 0 && <div className="closet-item-separator">or</div>}
-                                <div className="closet-item-card">
-                                  <div 
-                                    className="closet-item-image" 
-                                    style={item.imageUrl ? { backgroundImage: `url(${item.imageUrl})` } : {}}
-                                  >
-                                    {!item.imageUrl && '👕'}
-                                  </div>
-                                  <div className="closet-item-info">
-                                    <p className="closet-item-type">{item.type}</p>
-                                    <div className="closet-item-meta">
-                                      <span className="closet-item-size">{item.size}</span>
+                    return (
+                      <div className="closet-groups-wrapper">
+                        {order.filter(cat => grouped[cat]).map(category => (
+                          <div key={category} className="closet-category-group">
+                            <div className="closet-category-header">
+                              <span className="category-label">{category}</span>
+                              <div className="category-line"></div>
+                            </div>
+                            <div className="closet-items-list">
+                              {grouped[category].map((item, idx) => (
+                                <React.Fragment key={item.id}>
+                                  {idx > 0 && <div className="closet-item-separator">or</div>}
+                                  <div className="closet-item-card">
+                                    <div
+                                      className="closet-item-image"
+                                      style={item.imageUrl ? { backgroundImage: `url(${item.imageUrl})` } : {}}
+                                    >
+                                      {!item.imageUrl && '👕'}
+                                    </div>
+                                    <div className="closet-item-info">
+                                      <p className="closet-item-type">{item.type}</p>
+                                      <div className="closet-item-meta">
+                                        <span className="closet-item-size">{item.size}</span>
+                                      </div>
                                     </div>
                                   </div>
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }
+
+                  // Display sets as cards
+                  return (
+                    <div className="outfit-sets-container">
+                      {sets.map((set, index) => (
+                        <div key={index} className="outfit-set-card">
+                          <div className="outfit-set-header">
+                            <span className="set-label">コーデ {index + 1}</span>
+                          </div>
+                          <div className="outfit-set-items">
+                            {set.map((item) => (
+                              <div key={item.id} className="outfit-set-item">
+                                <div
+                                  className="outfit-set-img-wrapper"
+                                  style={item.imageUrl ? { backgroundImage: `url(${item.imageUrl})` } : {}}
+                                >
+                                  {!item.imageUrl && <span>Img</span>}
                                 </div>
-                              </React.Fragment>
+                                <span className="outfit-set-label">{item.type}</span>
+                              </div>
                             ))}
                           </div>
                         </div>
-                      ));
-                  })()}
-                </div>
-              ) : (
-                <div className="no-closet-items">
-                  <p>ピッタリの服が見つかりませんでした。</p>
-                  <button className="go-to-closet-btn" onClick={() => navigate('/closet')}>
-                    クローゼットへ服を登録する
-                  </button>
-                </div>
-              )}
-            </div>
+                      ))}
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         ) : null}
       </div>

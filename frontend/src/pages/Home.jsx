@@ -184,6 +184,8 @@ function Home() {
             <WeatherWidget role="fav" lat={location.lat} lon={location.lon} locationName={location.name} />
           </section>
 
+
+
           {/* クローゼットクイックリンク */}
           <section className="closet-quick-link-section">
             <Link to="/closet" className="closet-banner-link">
@@ -191,7 +193,7 @@ function Home() {
                 <div className="closet-banner-icon">🧥</div>
                 <div className="closet-banner-text">
                   <h3>マイクローゼットを確認する</h3>
-                  <p>登録した服をチェックして、明日の準備をしましょう</p>
+                  <p>登録した服をチェックして、お出かけの準備をしましょう</p>
                 </div>
                 <div className="closet-banner-arrow">→</div>
               </div>

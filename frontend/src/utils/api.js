@@ -3,8 +3,8 @@ import axios from 'axios'
 // APIのベースURLを設定
 // 開発環境ではプロキシ経由で /api を使用
 // 本番環境では環境変数から取得（必要に応じて）
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
-  ? `${import.meta.env.VITE_API_BASE_URL}/api` 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+  ? `${import.meta.env.VITE_API_BASE_URL}/api`
   : '/api'
 
 // axiosインスタンスを作成（共通設定）
@@ -59,13 +59,14 @@ export const clothingAPI = {
     })
     return response.data
   },
-  
+
   // 天気データを指定して服装提案を取得
-  getRecommendationByWeather: async (weatherData) => {
-    const response = await apiClient.post('/clothing/recommend-by-weather', weatherData)
-    return response.data
+  getRecommendationByWeather: (weatherData, scene) => {
+    return apiClient.post('/clothing/recommend-by-weather', weatherData, {
+      params: { scene }
+    })
+      .then(res => res.data)
   },
 }
 
 export default apiClient
-

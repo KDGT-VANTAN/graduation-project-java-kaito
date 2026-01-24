@@ -19,14 +19,14 @@ const clothingService = {
       }
     } catch (error) {
       console.error('服装提案の取得に失敗しました:', error)
-      
+
       let errorMessage = '服装提案の取得に失敗しました'
       if (error.response?.status === 400) {
         errorMessage = 'この機能を使用するには追加情報を登録してください'
       } else if (error.response?.status === 401) {
         errorMessage = 'ログインが必要です'
       }
-      
+
       return {
         success: false,
         error: errorMessage,
@@ -36,27 +36,27 @@ const clothingService = {
   },
 
   /**
-   * 天気データを指定して服装提案を取得
    * @param {Object} weatherData - 天気データ
+   * @param {string} scene - シーン (optional)
    * @returns {Promise<Object>} 服装提案データ
    */
-  async getClothingRecommendationByWeather(weatherData) {
+  async getClothingRecommendationByWeather(weatherData, scene) {
     try {
-      const data = await clothingAPI.getRecommendationByWeather(weatherData)
+      const data = await clothingAPI.getRecommendationByWeather(weatherData, scene)
       return {
         success: true,
         data
       }
     } catch (error) {
       console.error('服装提案の取得に失敗しました:', error)
-      
+
       let errorMessage = '服装提案の取得に失敗しました'
       if (error.response?.status === 400) {
         errorMessage = 'この機能を使用するには追加情報を登録してください'
       } else if (error.response?.status === 401) {
         errorMessage = 'ログインが必要です'
       }
-      
+
       return {
         success: false,
         error: errorMessage,
