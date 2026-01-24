@@ -6,7 +6,7 @@
 .detail-container {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 100px 20px 40px;
+  padding: 2rem 20px 40px;
 }
 
 .detail-header {
@@ -834,3 +834,191 @@
     min-width: 35px;
   }
 }
+
+/* クローゼットからの提案セクション */
+.closet-recommendations {
+  margin-top: 30px;
+  padding-top: 30px;
+  border-top: 2px dashed #eee;
+}
+
+.closet-recommendations h3 {
+  font-size: 20px;
+  color: #333;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.closet-groups-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.closet-category-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.closet-category-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.category-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: #FF6B9D;
+  background: white;
+  border: 1px solid #FF6B9D;
+  padding: 2px 14px;
+  border-radius: 4px;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+}
+
+.category-line {
+  flex: 1;
+  height: 2px;
+  background: #f0f0f0;
+  position: relative;
+}
+
+.category-line::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100%;
+  background: linear-gradient(to right, #FF6B9D, transparent);
+  opacity: 0.3;
+}
+
+.closet-items-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 0 10px 8px;
+}
+
+.closet-item-card {
+  flex: 0 0 140px;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  border: 1px solid #eee;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.closet-item-separator {
+  font-weight: 800;
+  color: #FF6B9D;
+  font-size: 11px;
+  background: white;
+  border: 1.5px solid #FF6B9D;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  z-index: 2;
+  margin: 0 -13px;
+  box-shadow: 0 2px 5px rgba(255,107,157,0.2);
+}
+
+.closet-item-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+.closet-item-image {
+  width: 100%;
+  aspect-ratio: 1;
+  background-size: cover;
+  background-position: center;
+  background-color: #eee;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #ccc;
+}
+
+.closet-item-info {
+  padding: 10px;
+  text-align: center;
+}
+
+.closet-item-type {
+  font-weight: 700;
+  font-size: 14px;
+  color: #333;
+  margin: 0;
+}
+
+.closet-item-meta {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.closet-item-size {
+  display: inline-block;
+  font-size: 11px;
+  color: #FF6B9D;
+  background: rgba(255, 107, 157, 0.1);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.closet-item-color {
+  font-size: 11px;
+  color: #666;
+  font-weight: 600;
+}
+
+.closet-item-desc {
+  font-size: 10px;
+  color: #888;
+  margin-top: 6px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.3;
+}
+
+.no-closet-items {
+  text-align: center;
+  padding: 30px;
+  background: #f8f9fa;
+  border-radius: 12px;
+  color: #666;
+}
+
+.go-to-closet-btn {
+  margin-top: 12px;
+  background: #FF6B9D;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+
+.go-to-closet-btn:hover {
+  opacity: 0.9;
+}
+

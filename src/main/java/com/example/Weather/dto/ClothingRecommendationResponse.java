@@ -26,6 +26,9 @@ public class ClothingRecommendationResponse {
     private String message;
     private List<String> warnings;  // 注意事項（温度差が大きい等）
     
+    // クローゼットからの提案
+    private List<ClothingItemResponse> closetRecommendations;
+    
     @Data
     @Builder
     @NoArgsConstructor

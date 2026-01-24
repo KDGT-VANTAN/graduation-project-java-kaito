@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import Header from '../components/Header'
 import WeatherWidget from '../components/WeatherWidget'
 import PostCard from '../components/PostCard'
@@ -181,6 +182,20 @@ function Home() {
             <WeatherWidget role="gps" lat={location.lat} lon={location.lon} locationName={location.name} />
             <WeatherWidget role="home" lat={location.lat} lon={location.lon} locationName={location.name} />
             <WeatherWidget role="fav" lat={location.lat} lon={location.lon} locationName={location.name} />
+          </section>
+
+          {/* クローゼットクイックリンク */}
+          <section className="closet-quick-link-section">
+            <Link to="/closet" className="closet-banner-link">
+              <div className="closet-banner-content">
+                <div className="closet-banner-icon">🧥</div>
+                <div className="closet-banner-text">
+                  <h3>マイクローゼットを確認する</h3>
+                  <p>登録した服をチェックして、明日の準備をしましょう</p>
+                </div>
+                <div className="closet-banner-arrow">→</div>
+              </div>
+            </Link>
           </section>
 
           {/* フィルター */}

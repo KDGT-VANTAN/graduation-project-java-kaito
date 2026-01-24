@@ -1,5 +1,6 @@
 package com.example.Weather.service;
 
+import com.example.Weather.dto.ClothingItemResponse;
 import com.example.Weather.dto.weather.WeatherData;
 import com.example.Weather.entity.User;
 import lombok.RequiredArgsConstructor;
@@ -11,12 +12,14 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
- * Gemini AIを利用したメッセージ生成サービス
+ * Gemini AIを利用したメッセージ生成および画像解析サービス
  */
 @Slf4j
 @Service
@@ -32,11 +35,108 @@ public class AIService {
     private String apiUrl;
 
     /**
-     * 天気とユーザー情報に基づいた服装アドバイスを生成
+     * 画像を解析して色と詳細説明を取得
      */
-    public String generateClothingAdvice(WeatherData weather, User user) {
+    public Map<String, String> analyzeImage(byte[] imageBytes, String mimeType) {
         try {
-            String prompt = constructPrompt(weather, user);
+            String base64Image = Base64.getEncoder().encodeToString(imageBytes);
+
+            Map<String, Object> requestBody = new HashMap<>();
+            Map<String, Object> content = new HashMap<>();
+            
+            Map<String, String> textPart = new HashMap<>();
+            textPart.put("text", "この衣類画像を解析して、以下のJSON形式でのみ答えてください。説明は日本語で簡潔にお願いします。 " +
+                         "{\"color\": \"主な色\", \"description\": \"アイテムの特徴、素材感、スタイル（カジュアル・フォーマル等）\"}");
+            
+            Map<String, Object> imagePart = new HashMap<>();
+            Map<String, String> inlineData = new HashMap<>();
+            inlineData.put("mime_type", mimeType != null ? mimeType : "image/jpeg");
+            inlineData.put("data", base64Image);
+            imagePart.put("inline_data", inlineData);
+
+            content.put("parts", List.of(textPart, imagePart));
+            requestBody.put("contents", List.of(content));
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
+
+            String urlWithKey = apiUrl + "?key=" + apiKey;
+            
+            log.info("Gemini AIに画像解析リクエストを送信中...");
+            Map<String, Object> response = restTemplate.postForObject(urlWithKey, entity, Map.class);
+            
+            if (response != null) {
+                log.info("Gemini AIからのレスポンスを受信しました");
+                if (response.containsKey("candidates")) {
+                    List<Map<String, Object>> candidates = (List<Map<String, Object>>) response.get("candidates");
+                    if (!candidates.isEmpty()) {
+                        Map<String, Object> candidate = candidates.get(0);
+                        Map<String, Object> responseContent = (Map<String, Object>) candidate.get("content");
+                        List<Map<String, Object>> parts = (List<Map<String, Object>>) responseContent.get("parts");
+                        if (!parts.isEmpty()) {
+                            String jsonResponse = String.valueOf(parts.get(0).get("text")).trim();
+                            log.debug("解析結果の生テキスト: {}", jsonResponse);
+                            return parseJsonResponse(jsonResponse);
+                        }
+                    }
+                }
+                log.warn("Gemini AIのレスポンスに期待されるデータが含まれていません: {}", response);
+            }
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            log.error("Gemini APIエラー (HTTP {}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+        } catch (Exception e) {
+            log.error("画像解析中に予期せぬエラーが発生しました", e);
+        }
+        return Map.of("color", "不明", "description", "解析不可");
+    }
+
+    private Map<String, String> parseJsonResponse(String json) {
+        // AIがマークダウン形式(```json ...)で返してくる場合があるため除去
+        String cleaned = json.replaceAll("```json|```", "").trim();
+        Map<String, String> result = new HashMap<>();
+        try {
+            // 簡易的なパース（正規表現だともう少し安全）
+            result.put("color", extractValue(cleaned, "color"));
+            result.put("description", extractValue(cleaned, "description"));
+            
+            log.info("パース結果: color={}, description={}", result.get("color"), result.get("description"));
+        } catch (Exception e) {
+            log.warn("JSONパースに失敗しました: {}", cleaned);
+            result.put("color", "解析失敗");
+            result.put("description", "JSON形式が正しくありませんでした");
+        }
+        return result;
+    }
+
+    private String extractValue(String json, String key) {
+        try {
+            // "key": "value" の形式からvalueを抽出する簡易ロジック
+            String searchKey = "\"" + key + "\"";
+            int keyIndex = json.indexOf(searchKey);
+            if (keyIndex == -1) return "不明";
+
+            int colonIndex = json.indexOf(":", keyIndex);
+            if (colonIndex == -1) return "不明";
+
+            int startQuote = json.indexOf("\"", colonIndex);
+            if (startQuote == -1) return "不明";
+
+            int endQuote = json.indexOf("\"", startQuote + 1);
+            if (endQuote == -1) return "不明";
+
+            return json.substring(startQuote + 1, endQuote);
+        } catch (Exception e) {
+            return "抽出失敗";
+        }
+    }
+
+    /**
+     * 今日の天気に基づいた服装アドバイスを生成する
+     */
+    public String generateClothingRecommendation(WeatherData weather, User user, List<ClothingItemResponse> closetItems) {
+        try {
+            String prompt = constructCoordinationPrompt(weather, user, closetItems);
             
             Map<String, Object> requestBody = new HashMap<>();
             Map<String, Object> content = new HashMap<>();
@@ -45,9 +145,6 @@ public class AIService {
             content.put("parts", List.of(part));
             requestBody.put("contents", List.of(content));
 
-            // 安全性の設定（任意）
-            // requestBody.put("safetySettings", ...);
-
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
 
@@ -55,7 +152,7 @@ public class AIService {
 
             String urlWithKey = apiUrl + "?key=" + apiKey;
             
-            log.info("Gemini AIにリクエストを送信中...");
+            log.info("Gemini AIにアドバイス生リクエストを送信中...");
             Map<String, Object> response = restTemplate.postForObject(urlWithKey, entity, Map.class);
 
             if (response != null && response.containsKey("candidates")) {
@@ -63,62 +160,54 @@ public class AIService {
                 if (!candidates.isEmpty()) {
                     Map<String, Object> candidate = candidates.get(0);
                     Map<String, Object> responseContent = (Map<String, Object>) candidate.get("content");
-                    List<Map<String, String>> parts = (List<Map<String, String>>) responseContent.get("parts");
+                    List<Map<String, Object>> parts = (List<Map<String, Object>>) responseContent.get("parts");
                     if (!parts.isEmpty()) {
-                        return parts.get(0).get("text").trim();
+                        return String.valueOf(parts.get(0).get("text")).trim();
                     }
                 }
             }
-            
-            return "AIアドバイスの生成に失敗しました。";
+        } catch (org.springframework.web.client.HttpClientErrorException e) {
+            log.error("Gemini APIエラー (HTTP {}): {}", e.getStatusCode(), e.getResponseBodyAsString());
         } catch (Exception e) {
             log.error("AIアドバイス生成中にエラーが発生しました", e);
-            return null; // フォールバック用にnullを返す
         }
+        return "AIアドバイスの生成に失敗しました。";
     }
 
-    private String constructPrompt(WeatherData weather, User user) {
+    private String constructCoordinationPrompt(WeatherData weather, User user, List<ClothingItemResponse> closetItems) {
         StringBuilder sb = new StringBuilder();
-        sb.append("あなたは親しみやすく優秀なファッションスタイリストです。");
-        sb.append("以下の天気データとユーザーの特性に基づいて、今日のお出かけが楽しくなるような具体的な服装アドバイスを「60文字以内」で作成してください。");
-        sb.append("\n\n【天気データ】");
+        sb.append("あなたは優秀なAIスタイリストです。");
+        sb.append("今日の天気とユーザーのクローゼットにある服を分析し、最適な服装アドバイス（70文字程度）を提案してください。");
+        
+        sb.append("\n\n【今日の天気】");
         sb.append("\n気温: ").append(weather.getTemperature()).append("度");
-        if (weather.getMaxTemperature() != null) sb.append("（最高: ").append(weather.getMaxTemperature()).append("度、最低: ").append(weather.getMinTemperature()).append("度）");
         sb.append("\n天候: ").append(translateCondition(weather.getWeatherCondition()));
-        sb.append("\n降水確率: ").append(weather.getPrecipProbability()).append("%");
-        sb.append("\n風速: ").append(weather.getWindSpeed()).append("m/s");
         
-        sb.append("\n\n【ユーザー特性】");
-        if (user != null) {
-            if (user.getNickname() != null) sb.append("\nニックネーム: ").append(user.getNickname());
-            if (user.getGender() != null) {
-                String genderDisp = "male".equalsIgnoreCase(user.getGender()) ? "男性" : ("female".equalsIgnoreCase(user.getGender()) ? "女性" : "その他");
-                sb.append("\n性別: ").append(genderDisp);
-            }
-            if (user.getTemperatureSensitivity() != null) {
-                String sensitivity = user.getTemperatureSensitivity() < 0 ? "寒がり" : (user.getTemperatureSensitivity() > 0 ? "暑がり" : "標準的");
-                sb.append("\n体質: ").append(sensitivity);
-            }
-            if (user.getActivityLevel() != null) sb.append("\n活動レベル: ").append(user.getActivityLevel());
+        if (closetItems != null && !closetItems.isEmpty()) {
+            sb.append("\n\n【ユーザーのクローゼットにある服の種類】");
+            String types = closetItems.stream()
+                    .map(ClothingItemResponse::getType)
+                    .distinct()
+                    .collect(Collectors.joining(", "));
+            sb.append("\n").append(types);
         }
-        
-        sb.append("\n\n制約事項:");
-        sb.append("\n- 絵文字を適切に使って、明るいスタイリストとしてアドバイスしてください。");
-        sb.append("\n- 「今日の服装は〜」などの書き出しは不要です。いきなり具体的な提案から始めてください。");
-        sb.append("\n- 具体的なアイテム名（例: パーカー、デニムパンツ、トレンチコート、トラックジャケット、シアサッカーシャツ等）を出してください。");
-        sb.append("\n- 非常に簡潔に、です・ます調で「60文字以内」で出力してください。");
+
+        sb.append("\n\n【出力ルール】");
+        sb.append("\n親しみやすい口調で、短くアドバイスしてください。装飾記号などは使わず、テキストのみで出力してください。");
         
         return sb.toString();
     }
 
     private String translateCondition(String condition) {
         if (condition == null) return "不明";
-        switch (condition.toLowerCase()) {
-            case "clear": return "快晴";
-            case "cloudy": return "曇り";
-            case "rain": return "雨";
-            case "snow": return "雪";
-            default: return "不明";
-        }
+        String cond = condition.toLowerCase();
+        if (cond.contains("clear")) return "快晴";
+        if (cond.contains("cloud")) return "曇り";
+        if (cond.contains("rain")) return "雨";
+        if (cond.contains("drizzle")) return "小雨";
+        if (cond.contains("snow")) return "雪";
+        if (cond.contains("thunderstorm")) return "雷雨";
+        if (cond.contains("mist") || cond.contains("fog") || cond.contains("haze")) return "霧";
+        return condition;
     }
 }

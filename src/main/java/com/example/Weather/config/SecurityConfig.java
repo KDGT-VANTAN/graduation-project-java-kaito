@@ -30,6 +30,7 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf.disable()) // Stateless REST API
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/api/user/register", "/api/user/login").permitAll()
+                    .requestMatchers("/uploads/**").permitAll()
                     // 地名検索と逆ジオコーディングは未ログインでも利用可
                     .requestMatchers("/api/user/locations/search", "/api/user/locations/reverse").permitAll()
                     .requestMatchers("/api/user/me", "/api/user/locations/**").authenticated()

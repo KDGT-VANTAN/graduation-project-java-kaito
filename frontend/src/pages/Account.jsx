@@ -151,10 +151,6 @@ function Account() {
                                             {userInfo?.createdAt ? new Date(userInfo.createdAt).toLocaleDateString('ja-JP') : '未設定'}
                                         </div>
                                     </div>
-                                    <div className="account-info-item">
-                                        <label className="account-info-label">認証方法</label>
-                                        <div className="account-info-value">{userInfo?.provider || 'local'}</div>
-                                    </div>
                                 </div>
                             </div>
 

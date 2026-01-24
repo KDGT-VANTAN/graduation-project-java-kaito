@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
 import { weatherService } from '../services/weatherService'
@@ -713,6 +713,64 @@ function WeatherDetail() {
                 </ul>
               </div>
             )}
+
+            {/* クローゼットからの提案 */}
+            <div className="closet-recommendations">
+              <h3><span>🧥</span> あなたのクローゼットからのおすすめ</h3>
+              {clothingRecommendation.closetRecommendations && clothingRecommendation.closetRecommendations.length > 0 ? (
+                <div className="closet-groups-wrapper">
+                  {(() => {
+                    const grouped = clothingRecommendation.closetRecommendations.reduce((acc, item) => {
+                      const cat = item.category || 'その他';
+                      if (!acc[cat]) acc[cat] = [];
+                      acc[cat].push(item);
+                      return acc;
+                    }, {});
+                    
+                    const order = ["アウター", "トップス", "ボトムス", "ワンピース", "小物", "その他"];
+                    
+                    return order
+                      .filter(cat => grouped[cat])
+                      .map(category => (
+                        <div key={category} className="closet-category-group">
+                          <div className="closet-category-header">
+                            <span className="category-label">{category}</span>
+                            <div className="category-line"></div>
+                          </div>
+                          <div className="closet-items-list">
+                            {grouped[category].map((item, idx) => (
+                              <React.Fragment key={item.id}>
+                                {idx > 0 && <div className="closet-item-separator">or</div>}
+                                <div className="closet-item-card">
+                                  <div 
+                                    className="closet-item-image" 
+                                    style={item.imageUrl ? { backgroundImage: `url(${item.imageUrl})` } : {}}
+                                  >
+                                    {!item.imageUrl && '👕'}
+                                  </div>
+                                  <div className="closet-item-info">
+                                    <p className="closet-item-type">{item.type}</p>
+                                    <div className="closet-item-meta">
+                                      <span className="closet-item-size">{item.size}</span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </React.Fragment>
+                            ))}
+                          </div>
+                        </div>
+                      ));
+                  })()}
+                </div>
+              ) : (
+                <div className="no-closet-items">
+                  <p>ピッタリの服が見つかりませんでした。</p>
+                  <button className="go-to-closet-btn" onClick={() => navigate('/closet')}>
+                    クローゼットへ服を登録する
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         ) : null}
       </div>

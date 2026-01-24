@@ -1,8 +1,10 @@
 import { useState, useEffect } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import './SideMenu.css'
 
 function SideMenu() {
   const [isOpen, setIsOpen] = useState(false)
+  const navigate = useNavigate()
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -49,15 +51,15 @@ function SideMenu() {
         <div className="side-menu-content">
           <p className="section-kicker">Weather × Outfit</p>
           <div className="side-links">
-            <a href="#post-section" className="side-link" onClick={(e) => handleNavClick(e, 'post-section')}>
+            <Link to="/home#post-section" className="side-link" onClick={() => setIsOpen(false)}>
               今日のコーデを投稿
-            </a>
-            <a href="#search-section" className="side-link" onClick={(e) => handleNavClick(e, 'search-section')}>
+            </Link>
+            <Link to="/home#search-section" className="side-link" onClick={() => setIsOpen(false)}>
               天気・予定で探す
-            </a>
-            <a href="#profile-section" className="side-link" onClick={(e) => handleNavClick(e, 'profile-section')}>
+            </Link>
+            <Link to="/closet" className="side-link" onClick={() => setIsOpen(false)}>
               マイクローゼット
-            </a>
+            </Link>
           </div>
           <div className="side-block">
             <h4>天気別おすすめ</h4>

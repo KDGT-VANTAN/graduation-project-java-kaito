@@ -1,6 +1,7 @@
 package com.example.Weather.service;
 
 import com.example.Weather.dto.ClothingRecommendationResponse;
+import com.example.Weather.dto.ClothingItemResponse;
 import com.example.Weather.dto.weather.WeatherData;
 import com.example.Weather.entity.User;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +10,8 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * 服装提案サービス
@@ -21,6 +24,7 @@ public class ClothingRecommendationService {
 
     private final ApparentTemperatureService apparentTemperatureService;
     private final AIService aiService;
+    private final ClothingItemService clothingItemService;
 
     /**
      * 服装を提案
@@ -30,7 +34,8 @@ public class ClothingRecommendationService {
         double apparentTemp = apparentTemperatureService.calculateApparentTemperature(weather, user);
         
         // 動的に服装を組み合わせ
-        ClothingRecommendationResponse.ClothingCategory clothing = buildClothingCombination(apparentTemp, weather, user);
+        String category = determineCategory(apparentTemp);
+        ClothingRecommendationResponse.ClothingCategory clothing = buildClothingCombination(apparentTemp, weather, user, category);
         
         // 天候別追加アイテム
         List<String> additionalItems = determineAdditionalItems(weather, user);
@@ -38,16 +43,23 @@ public class ClothingRecommendationService {
         // 信頼度スコア
         int confidenceScore = calculateConfidenceScore(weather, user, apparentTemp);
         
-        // メッセージ生成 (AIを利用)
-        String message = aiService.generateClothingAdvice(weather, user);
-        
-        // AIが失敗した場合は従来のロジックでフォールバック
-        if (message == null || message.isEmpty()) {
-            message = generateFallbackMessage(confidenceScore, weather);
-        }
-        
         // 警告生成
         List<String> warnings = generateWarnings(weather);
+
+        // クローゼットからの提案を取得
+        List<ClothingItemResponse> allClosetItems = (user != null && user.getId() != null) ? 
+                clothingItemService.getItemsByUserId(user.getId()) : new ArrayList<>();
+
+        // AIによるアドバイス生成
+        String message = aiService.generateClothingRecommendation(weather, user, allClosetItems);
+
+        // クローゼットからタイプ別におすすめ
+        List<ClothingItemResponse> closetRecommendations = recommendFromClosetFallback(allClosetItems, category);
+        
+        // AIが失敗した場合はフォールバックメッセージ
+        if (message == null || message.isEmpty() || message.contains("失敗") || message.contains("Error")) {
+            message = generateFallbackMessage(confidenceScore, weather);
+        }
         
         return ClothingRecommendationResponse.builder()
                 .apparentTemperature(Math.round(apparentTemp * 10) / 10.0)
@@ -57,15 +69,58 @@ public class ClothingRecommendationService {
                 .additionalItems(additionalItems)
                 .message(message)
                 .warnings(warnings)
+                .closetRecommendations(closetRecommendations)
                 .build();
+    }
+
+    /**
+     * AIが失敗した場合のフォールバック用：クローゼットからタイプ一致で選ぶ
+     */
+    private List<ClothingItemResponse> recommendFromClosetFallback(List<ClothingItemResponse> allItems, String weatherCategory) {
+        if (allItems == null || allItems.isEmpty()) return new ArrayList<>();
+        
+        List<String> targetTypes = getTypesForCategory(weatherCategory);
+        
+        // タイプまたは特定のキーワードに基づく簡易的なマッチング
+        List<ClothingItemResponse> matchedItems = allItems.stream()
+                .filter(item -> {
+                    String type = item.getType() != null ? item.getType().toLowerCase() : "";
+                    return targetTypes.stream().anyMatch(target -> type.contains(target.toLowerCase()));
+                })
+                .collect(Collectors.toList());
+
+        // カテゴリーごとにグループ化して、各カテゴリー最大2つまでピックアップ
+        Map<String, List<ClothingItemResponse>> grouped = matchedItems.stream()
+                .collect(Collectors.groupingBy(item -> item.getCategory() != null ? item.getCategory() : "その他"));
+
+        List<ClothingItemResponse> result = new ArrayList<>();
+        // 表示順序を固定（アウター -> トップス -> ボトムス -> その他）
+        List<String> order = List.of("アウター", "トップス", "ボトムス", "ワンピース", "小物", "その他");
+        
+        for (String cat : order) {
+            if (grouped.containsKey(cat)) {
+                result.addAll(grouped.get(cat).stream().limit(2).collect(Collectors.toList()));
+            }
+        }
+        return result;
+    }
+
+    private List<String> getTypesForCategory(String category) {
+        return switch (category) {
+            case "極寒", "厳冬" -> List.of("コート", "ダウン", "裏起毛", "ニット", "セーター", "ジャケット", "マフラー", "手袋", "パンツ", "デニム", "ジーンズ", "スラックス");
+            case "冬", "肌寒い" -> List.of("コート", "ジャケット", "パーカー", "セーター", "ニット", "長袖", "ブルゾン", "スウェット", "マフラー", "パンツ", "デニム", "ジーンズ", "スラックス", "スカート");
+            case "涼しい", "快適" -> List.of("シャツ", "カーディガン", "ロンT", "パーカー", "ジャケット", "長袖", "ブルゾン", "スウェット", "パンツ", "デニム", "ジーンズ", "スラックス", "チノパン", "スカート");
+            case "温暖", "暖かい" -> List.of("Tシャツ", "シャツ", "ブラウス", "半袖", "夏", "ポロシャツ", "帽子", "パンツ", "チノパン", "スカート", "スラックス");
+            case "猛暑" -> List.of("Tシャツ", "半袖", "ノースリーブ", "キャミソール", "夏", "タンクトップ", "帽子", "サングラス", "パンツ", "ショートパンツ", "スカート");
+            default -> List.of();
+        };
     }
 
     /**
      * 動的に服装を組み合わせる
      */
-    private ClothingRecommendationResponse.ClothingCategory buildClothingCombination(double apparentTemp, WeatherData weather, User user) {
+    private ClothingRecommendationResponse.ClothingCategory buildClothingCombination(double apparentTemp, WeatherData weather, User user, String category) {
         String gender = user != null ? user.getGender() : null;
-        String category = determineCategory(apparentTemp);
         String outer = determineOuter(apparentTemp, weather, gender);
         String top = determineTop(apparentTemp, weather, gender);
         String bottom = determineBottom(apparentTemp, weather, gender);

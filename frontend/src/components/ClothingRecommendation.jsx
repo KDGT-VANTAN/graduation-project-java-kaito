@@ -78,18 +78,24 @@ const ClothingRecommendation = () => {
   return (
     <div className="clothing-recommendation">
       <div className="recommendation-header">
-        <h2>今日のおすすめ服装</h2>
+        <div className="header-main">
+          <h2>今日のお出かけスタイル</h2>
+          <div className="style-badge">Fashion Focus</div>
+        </div>
         <div className="confidence-score">
           <span className="stars">{renderStars(confidenceScore)}</span>
-          <span className="confidence-label">信頼度</span>
+          <span className="confidence-label">AI信頼度</span>
         </div>
       </div>
 
-      {/* 一言メッセージ */}
+      {/* スタイリストのアドバイス */}
       {message && (
-        <div className="clothing-advice-message">
-          <div className="advice-icon">💡</div>
-          <div className="advice-text">{message}</div>
+        <div className="stylist-advice-box">
+          <div className="stylist-header">
+            <span className="stylist-icon">👩‍🎨</span>
+            <span className="stylist-name">AIスタイリストのアドバイス</span>
+          </div>
+          <div className="advice-content">{message}</div>
         </div>
       )}
 
@@ -108,43 +114,58 @@ const ClothingRecommendation = () => {
       </div>
 
       <div className="clothing-details">
-        <h3>{clothing.category}</h3>
+        <div className="category-tag">{clothing.category}</div>
         
-        <div className="clothing-items">
+        <div className="clothing-grid">
           {clothing.outer && (
-            <div className="clothing-item">
-              <span className="item-label">アウター:</span>
-              <span className="item-value">{clothing.outer}</span>
+            <div className="clothing-card">
+              <div className="card-icon">🧥</div>
+              <div className="card-content">
+                <span className="card-label">アウター</span>
+                <span className="card-value">{clothing.outer}</span>
+              </div>
             </div>
           )}
           {clothing.top && (
-            <div className="clothing-item">
-              <span className="item-label">トップス:</span>
-              <span className="item-value">{clothing.top}</span>
+            <div className="clothing-card">
+              <div className="card-icon">👕</div>
+              <div className="card-content">
+                <span className="card-label">トップス</span>
+                <span className="card-value">{clothing.top}</span>
+              </div>
             </div>
           )}
           {clothing.bottom && (
-            <div className="clothing-item">
-              <span className="item-label">ボトムス:</span>
-              <span className="item-value">{clothing.bottom}</span>
+            <div className="clothing-card">
+              <div className="card-icon">👖</div>
+              <div className="card-content">
+                <span className="card-label">ボトムス</span>
+                <span className="card-value">{clothing.bottom}</span>
+              </div>
             </div>
           )}
           {clothing.accessories && clothing.accessories !== '不要' && (
-            <div className="clothing-item">
-              <span className="item-label">小物:</span>
-              <span className="item-value">{clothing.accessories}</span>
+            <div className="clothing-card">
+              <div className="card-icon">🧣</div>
+              <div className="card-content">
+                <span className="card-label">小物</span>
+                <span className="card-value">{clothing.accessories}</span>
+              </div>
             </div>
           )}
         </div>
 
         {clothing.layers && clothing.layers.length > 0 && (
           <div className="layering-section">
-            <h4>レイヤリング提案</h4>
-            <ul className="layers-list">
+            <h4>重ね着のポイント 💡</h4>
+            <div className="layers-flow">
               {clothing.layers.map((layer, index) => (
-                <li key={index}>{layer}</li>
+                <React.Fragment key={index}>
+                  <span className="layer-item">{layer}</span>
+                  {index < clothing.layers.length - 1 && <span className="layer-arrow">→</span>}
+                </React.Fragment>
               ))}
-            </ul>
+            </div>
           </div>
         )}
       </div>
