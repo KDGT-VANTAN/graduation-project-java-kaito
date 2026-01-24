@@ -69,7 +69,12 @@ public class UserService {
                 user.getHeight(),
                 user.getGender(),
                 user.getProvider(),
-                user.getCreatedAt());
+                user.getCreatedAt(),
+                user.getTemperatureSensitivity(),
+                user.getActivityLevel(),
+                user.getBaseMetabolismLevel(),
+                user.getClothingSize(),
+                user.getStylePreference());
     }
 
     public UserResponse updateUser(@lombok.NonNull Long userId, UpdateUserRequest request) {
@@ -89,6 +94,21 @@ public class UserService {
         if (request.getGender() != null) {
             user.setGender(request.getGender());
         }
+        if (request.getTemperatureSensitivity() != null) {
+            user.setTemperatureSensitivity(request.getTemperatureSensitivity());
+        }
+        if (request.getActivityLevel() != null) {
+            user.setActivityLevel(request.getActivityLevel());
+        }
+        if (request.getBaseMetabolismLevel() != null) {
+            user.setBaseMetabolismLevel(request.getBaseMetabolismLevel());
+        }
+        if (request.getClothingSize() != null) {
+            user.setClothingSize(request.getClothingSize());
+        }
+        if (request.getStylePreference() != null) {
+            user.setStylePreference(request.getStylePreference());
+        }
 
         user.setUpdatedAt(LocalDateTime.now());
         User updatedUser = userRepository.save(user);
@@ -101,6 +121,11 @@ public class UserService {
                 updatedUser.getHeight(),
                 updatedUser.getGender(),
                 updatedUser.getProvider(),
-                updatedUser.getCreatedAt());
+                updatedUser.getCreatedAt(),
+                updatedUser.getTemperatureSensitivity(),
+                updatedUser.getActivityLevel(),
+                updatedUser.getBaseMetabolismLevel(),
+                updatedUser.getClothingSize(),
+                updatedUser.getStylePreference());
     }
 }

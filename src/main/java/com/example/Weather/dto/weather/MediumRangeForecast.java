@@ -9,4 +9,8 @@ public class MediumRangeForecast {
     private Double maxtemp;
     private Double mintemp;
     private Integer pop;
+    private Integer pop1;
+    private Integer pop2;
+    private Integer pop3;
+    private Integer pop4;
 }

@@ -13,7 +13,12 @@ function Account() {
         nickname: '',
         birthday: '',
         height: '',
-        gender: ''
+        gender: '',
+        temperatureSensitivity: '',
+        activityLevel: '',
+        baseMetabolismLevel: '',
+        clothingSize: '',
+        stylePreference: ''
     });
     const [isLoading, setIsLoading] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
@@ -39,7 +44,12 @@ function Account() {
                 nickname: data.nickname || '',
                 birthday: data.birthday || '',
                 height: data.height || '',
-                gender: data.gender || ''
+                gender: data.gender || '',
+                temperatureSensitivity: data.temperatureSensitivity ?? '',
+                activityLevel: data.activityLevel || '',
+                baseMetabolismLevel: data.baseMetabolismLevel ?? '',
+                clothingSize: data.clothingSize || '',
+                stylePreference: data.stylePreference || ''
             });
         } catch (err) {
             console.error('Failed to load user info:', err);
@@ -68,7 +78,12 @@ function Account() {
                 nickname: formData.nickname || null,
                 birthday: formData.birthday || null,
                 height: formData.height ? parseInt(formData.height) : null,
-                gender: formData.gender || null
+                gender: formData.gender || null,
+                temperatureSensitivity: formData.temperatureSensitivity !== '' ? parseInt(formData.temperatureSensitivity) : null,
+                activityLevel: formData.activityLevel || null,
+                baseMetabolismLevel: formData.baseMetabolismLevel !== '' ? parseInt(formData.baseMetabolismLevel) : null,
+                clothingSize: formData.clothingSize || null,
+                stylePreference: formData.stylePreference || null
             };
 
             const updated = await authService.updateUserProfile(updateData);
@@ -92,7 +107,12 @@ function Account() {
                 nickname: userInfo.nickname || '',
                 birthday: userInfo.birthday || '',
                 height: userInfo.height || '',
-                gender: userInfo.gender || ''
+                gender: userInfo.gender || '',
+                temperatureSensitivity: userInfo.temperatureSensitivity ?? '',
+                activityLevel: userInfo.activityLevel || '',
+                baseMetabolismLevel: userInfo.baseMetabolismLevel ?? '',
+                clothingSize: userInfo.clothingSize || '',
+                stylePreference: userInfo.stylePreference || ''
             });
         }
         setIsEditing(false);
@@ -130,10 +150,6 @@ function Account() {
                                         <div className="account-info-value">
                                             {userInfo?.createdAt ? new Date(userInfo.createdAt).toLocaleDateString('ja-JP') : '未設定'}
                                         </div>
-                                    </div>
-                                    <div className="account-info-item">
-                                        <label className="account-info-label">認証方法</label>
-                                        <div className="account-info-value">{userInfo?.provider || 'local'}</div>
                                     </div>
                                 </div>
                             </div>
@@ -205,6 +221,97 @@ function Account() {
                                                 <option value="male">男性</option>
                                                 <option value="female">女性</option>
                                                 <option value="other">その他</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="account-form-group">
+                                            <label className="account-label">暑さ・寒さの感じ方 <span className="required-badge">服装提案に必要</span></label>
+                                            <select
+                                                name="temperatureSensitivity"
+                                                className="account-input"
+                                                value={formData.temperatureSensitivity}
+                                                onChange={handleChange}
+                                                disabled={!isEditing}
+                                            >
+                                                <option value="">選択してください</option>
+                                                <option value="-5">とても寒がり</option>
+                                                <option value="-3">寒がり</option>
+                                                <option value="-1">やや寒がり</option>
+                                                <option value="0">普通</option>
+                                                <option value="1">やや暑がり</option>
+                                                <option value="3">暑がり</option>
+                                                <option value="5">とても暑がり</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="account-form-group">
+                                            <label className="account-label">普段の活動量 <span className="required-badge">服装提案に必要</span></label>
+                                            <select
+                                                name="activityLevel"
+                                                className="account-input"
+                                                value={formData.activityLevel}
+                                                onChange={handleChange}
+                                                disabled={!isEditing}
+                                            >
+                                                <option value="">選択してください</option>
+                                                <option value="SEDENTARY">ほとんど動かない（デスクワーク中心）</option>
+                                                <option value="LIGHT">軽く動く（立ち仕事や家事程度）</option>
+                                                <option value="MODERATE">よく動く（営業や軽い運動）</option>
+                                                <option value="ACTIVE">とても活発（スポーツや肉体労働）</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="account-form-group">
+                                            <label className="account-label">汗のかきやすさ <span className="required-badge">服装提案に必要</span></label>
+                                            <select
+                                                name="baseMetabolismLevel"
+                                                className="account-input"
+                                                value={formData.baseMetabolismLevel}
+                                                onChange={handleChange}
+                                                disabled={!isEditing}
+                                            >
+                                                <option value="">選択してください</option>
+                                                <option value="1">汗をかきにくい</option>
+                                                <option value="2">あまり汗をかかない</option>
+                                                <option value="3">普通</option>
+                                                <option value="4">汗をかきやすい</option>
+                                                <option value="5">とても汗をかきやすい</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="account-form-group">
+                                            <label className="account-label">服のサイズ</label>
+                                            <select
+                                                name="clothingSize"
+                                                className="account-input"
+                                                value={formData.clothingSize}
+                                                onChange={handleChange}
+                                                disabled={!isEditing}
+                                            >
+                                                <option value="">選択してください</option>
+                                                <option value="XS">XS</option>
+                                                <option value="S">S</option>
+                                                <option value="M">M</option>
+                                                <option value="L">L</option>
+                                                <option value="XL">XL</option>
+                                                <option value="XXL">XXL</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="account-form-group">
+                                            <label className="account-label">好みのスタイル</label>
+                                            <select
+                                                name="stylePreference"
+                                                className="account-input"
+                                                value={formData.stylePreference}
+                                                onChange={handleChange}
+                                                disabled={!isEditing}
+                                            >
+                                                <option value="">選択してください</option>
+                                                <option value="CASUAL">カジュアル</option>
+                                                <option value="FORMAL">フォーマル</option>
+                                                <option value="SPORTY">スポーティ</option>
+                                                <option value="MINIMAL">ミニマル</option>
                                             </select>
                                         </div>
 

@@ -9,4 +9,9 @@ public class UpdateUserRequest {
     private LocalDate birthday;
     private Integer height;
     private String gender;
+    private Integer temperatureSensitivity;
+    private String activityLevel;
+    private Integer baseMetabolismLevel;
+    private String clothingSize;
+    private String stylePreference;
 }
