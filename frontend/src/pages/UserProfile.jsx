@@ -110,9 +110,14 @@ const UserProfile = () => {
         }
     };
 
-    // 投稿を日付（wearDate）でグループ化する
+    // 投稿を日付（投稿日）でグループ化する
     const groupedPosts = posts.reduce((groups, post) => {
-        const date = post.wearDate || '不明な日付';
+        // 表示されている createdAt の日付部分をキーにする（日本時間での日付に合わせるため）
+        const dateObj = new Date(post.createdAt || post.wearDate);
+        const date = post.createdAt 
+            ? dateObj.toLocaleDateString('sv').split(' ')[0] 
+            : (post.wearDate || '不明な日付');
+            
         if (!groups[date]) {
             groups[date] = [];
         }

@@ -4,9 +4,18 @@ import { postService } from '../services/postService';
 import { geocodeService } from '../services/geocodeService';
 
 const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
+    // 日本時間の今日の日付（YYYY-MM-DD）を取得
+    const today = new Date();
+    const jstDate = new Intl.DateTimeFormat('ja-JP', {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone: 'Asia/Tokyo'
+    }).format(today).replace(/\//g, '-');
+
     const [formData, setFormData] = useState({
         imageUrl: '',
-        wearDate: new Date().toISOString().split('T')[0],
+        wearDate: jstDate,
         latitude: null,
         longitude: null,
         locationName: '',

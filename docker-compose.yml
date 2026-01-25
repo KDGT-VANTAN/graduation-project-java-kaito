@@ -9,6 +9,7 @@ services:
     environment:
       # application.properties を上書きしたい場合はここに記述
       - SPRING_PROFILES_ACTIVE=prod
+      - TZ=Asia/Tokyo
     volumes:
       - ./uploads:/app/uploads
     restart: always
