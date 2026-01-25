@@ -1,15 +1,38 @@
 .triple-weather-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 15px;
+    gap: 20px;
     width: 100%;
     margin-bottom: 25px;
+}
+
+.weather-widget.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    min-height: 280px;
+}
+
+.weather-widget.loading::after {
+    content: "";
+    width: 30px;
+    height: 30px;
+    border: 3px solid #e2e8f0;
+    border-top-color: #FF6B9D;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
 }
 
 .weather-widget {
     background: #ffffff;
     border-radius: 20px;
-    padding: 20px;
+    padding: 24px;
     box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
     color: #2C3E50;
     display: flex;
@@ -18,7 +41,7 @@
     border: 1px solid rgba(0, 0, 0, 0.1);
     transition: all 0.3s ease;
     min-width: 0;
-    min-height: 280px;
+    min-height: 320px;
     /* 高さを統一して安定させる */
     position: relative;
     /* オーバーレイの基準にする */
@@ -93,11 +116,85 @@
     opacity: 1;
 }
 
+.or-divider-inline {
+    font-size: 11px;
+    color: #94a3b8;
+    margin: 4px 0;
+}
+
+.map-search-btn-inline {
+    background: none;
+    border: none;
+    color: #ff6b9d;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 5px;
+}
+
+.map-search-btn-inline:hover {
+    color: #ff4d8d;
+    background: rgba(255, 107, 157, 0.05);
+    border-radius: 4px;
+}
+
+.quick-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 80%;
+}
+
+.quick-add-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.btn-setup {
+    background: #ff6b9d;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.btn-setup:hover {
+    background: #ff4d8d;
+    transform: translateY(-1px);
+}
+
+.auth-prompt {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+}
+
+.setup-hint {
+    font-size: 13px;
+    color: #64748b;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 5px;
+}
+
 .placeholder-widget {
-    background: rgba(248, 250, 252, 0.7);
-    border-style: dashed;
-    border-color: #cbd5e1;
-    min-height: 250px;
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
     overflow: visible;
 }
 

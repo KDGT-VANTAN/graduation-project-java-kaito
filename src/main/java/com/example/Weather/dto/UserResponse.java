@@ -11,6 +11,7 @@ public class UserResponse {
     private Long id;
     private String email;
     private String nickname;
+    private String iconUrl;
     private LocalDate birthday;
     private Integer height;
     private String gender;

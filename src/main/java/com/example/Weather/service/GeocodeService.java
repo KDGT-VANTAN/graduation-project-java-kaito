@@ -177,6 +177,7 @@ public class GeocodeService {
 
                         String fullDisplayName = (String) result.get("display_name");
                         geocodeResult.setFormalAddress(fullDisplayName);
+                        log.info("Nominatim full display_name: {}", fullDisplayName);
 
                         String displayName = fullDisplayName;
                         if (displayName != null && displayName.contains(",")) {

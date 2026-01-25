@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { authService } from '../services/authService'
 import './Landing.css'
 import SignupModal from '../components/SignupModal'
 import LoginModal from '../components/LoginModal'
@@ -8,6 +9,13 @@ function Landing() {
   const navigate = useNavigate()
   const [loginModalOpen, setLoginModalOpen] = useState(false)
   const [signupModalOpen, setSignupModalOpen] = useState(false)
+
+  useEffect(() => {
+    // すでにログインしている場合はホームへ
+    if (authService.isAuthenticated()) {
+      navigate('/home');
+    }
+  }, [navigate]);
 
   const handleLoginSuccess = (response) => {
     // ログイン成功後、ホームページに遷移

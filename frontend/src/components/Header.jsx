@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useLocation } from 'react-router-dom'
 import { authService } from '../services/authService'
 import './Header.css'
 import SignupModal from './SignupModal'
@@ -7,21 +7,68 @@ import LoginModal from './LoginModal'
 
 function Header() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [sideMenuOpen, setSideMenuOpen] = useState(false)
   const [isSignupModalOpen, setIsSignupModalOpen] = useState(false)
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false)
   const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [activeSection, setActiveSection] = useState('home')
 
   useEffect(() => {
-    setIsLoggedIn(authService.isAuthenticated())
+    const checkAuth = async () => {
+      const authenticated = authService.isAuthenticated();
+      setIsLoggedIn(authenticated);
+      
+      // ログイン中かつIDがlocalStorageにない場合は取得を試みる
+      if (authenticated) {
+        try {
+          await authService.getUserProfile();
+        } catch (err) {
+          console.error('Failed to sync user data:', err);
+        }
+      }
+    };
+    checkAuth();
   }, [])
+
+  // スクロール位置の監視
+  useEffect(() => {
+    // ホーム以外にいる場合はスクロール監視しない
+    if (location.pathname !== '/home' && location.pathname !== '/') return;
+
+    const handleScroll = () => {
+      const home = document.getElementById('home');
+      const post = document.getElementById('post-section');
+      const search = document.getElementById('search-section');
+
+      const scrollPosition = window.scrollY + 150; // オフセット調整
+
+      if (search && scrollPosition >= search.offsetTop) {
+        setActiveSection('search-section');
+      } else if (post && scrollPosition >= post.offsetTop) {
+        setActiveSection('post-section');
+      } else {
+        setActiveSection('home');
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    // 初期状態のチェック
+    handleScroll();
+    
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [location.pathname]);
 
   const handleNavClick = (e, targetId) => {
     e.preventDefault()
     const target = document.getElementById(targetId)
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' })
+      setMobileMenuOpen(false)
+    } else {
+      // ターゲットが現在のページにない場合（ホーム以外にいる場合など）
+      navigate(`/home#${targetId}`)
       setMobileMenuOpen(false)
     }
   }
@@ -48,26 +95,49 @@ function Header() {
               <span className="logo-text">WeatherFashion</span>
             </div>
             <nav className="nav">
-              <a href="#home" className="nav-link active" onClick={(e) => handleNavClick(e, 'home')}>ホーム</a>
-              <a href="#post-section" className="nav-link" onClick={(e) => handleNavClick(e, 'post-section')}>投稿</a>
-              <a href="#search-section" className="nav-link" onClick={(e) => handleNavClick(e, 'search-section')}>検索</a>
+              <a 
+                href="#home" 
+                className={`nav-link ${activeSection === 'home' ? 'active' : ''}`} 
+                onClick={(e) => handleNavClick(e, 'home')}
+              >
+                ホーム
+              </a>
+              <a 
+                href="#post-section" 
+                className={`nav-link ${activeSection === 'post-section' ? 'active' : ''}`} 
+                onClick={(e) => handleNavClick(e, 'post-section')}
+              >
+                投稿
+              </a>
+              <a 
+                href="#search-section" 
+                className={`nav-link ${activeSection === 'search-section' ? 'active' : ''}`} 
+                onClick={(e) => handleNavClick(e, 'search-section')}
+              >
+                検索
+              </a>
 
             </nav>
             <div className="header-actions">
-              <button className="btn-icon">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <path d="m21 21-4.35-4.35"></path>
-                </svg>
-              </button>
               <button
-                className="btn-icon"
-                onClick={() => isLoggedIn ? navigate('/account') : setIsLoginModalOpen(true)}
+                className="btn-icon header-user-avatar-btn"
+                onClick={() => {
+                  if (isLoggedIn) {
+                    const userId = localStorage.getItem('userId');
+                    navigate(`/user/${userId}`);
+                  } else {
+                    setIsLoginModalOpen(true);
+                  }
+                }}
               >
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                  <circle cx="12" cy="7" r="4"></circle>
-                </svg>
+                {isLoggedIn && localStorage.getItem('userIcon') ? (
+                  <img src={localStorage.getItem('userIcon')} alt="User" className="header-user-icon" />
+                ) : (
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                )}
               </button>
               {isLoggedIn && (
                 <button
@@ -127,21 +197,33 @@ function Header() {
               </button>
             </div>
             <nav className="mobile-nav">
-              <a href="#home" className="mobile-nav-link active" onClick={(e) => handleNavClick(e, 'home')}>
+              <a 
+                href="#home" 
+                className={`mobile-nav-link ${activeSection === 'home' ? 'active' : ''}`} 
+                onClick={(e) => handleNavClick(e, 'home')}
+              >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
                   <polyline points="9 22 9 12 15 12 15 22"></polyline>
                 </svg>
                 <span>ホーム</span>
               </a>
-              <a href="#post-section" className="mobile-nav-link" onClick={(e) => handleNavClick(e, 'post-section')}>
+              <a 
+                href="#post-section" 
+                className={`mobile-nav-link ${activeSection === 'post-section' ? 'active' : ''}`} 
+                onClick={(e) => handleNavClick(e, 'post-section')}
+              >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <line x1="12" y1="5" x2="12" y2="19"></line>
                   <line x1="5" y1="12" x2="19" y2="12"></line>
                 </svg>
                 <span>投稿</span>
               </a>
-              <a href="#search-section" className="mobile-nav-link" onClick={(e) => handleNavClick(e, 'search-section')}>
+              <a 
+                href="#search-section" 
+                className={`mobile-nav-link ${activeSection === 'search-section' ? 'active' : ''}`} 
+                onClick={(e) => handleNavClick(e, 'search-section')}
+              >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="11" cy="11" r="8"></circle>
                   <path d="m21 21-4.35-4.35"></path>
@@ -161,10 +243,14 @@ function Header() {
                       navigate('/account')
                     }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                      <circle cx="12" cy="7" r="4"></circle>
-                    </svg>
+                    {localStorage.getItem('userIcon') ? (
+                      <img src={localStorage.getItem('userIcon')} alt="UserIcon" className="mobile-menu-user-icon" />
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                      </svg>
+                    )}
                     <span>アカウント設定</span>
                   </button>
                   <button
@@ -238,6 +324,10 @@ function Header() {
       <LoginModal
         isOpen={isLoginModalOpen}
         onClose={() => setIsLoginModalOpen(false)}
+        onLoginSuccess={() => {
+          setIsLoggedIn(true);
+          // ログイン直後にパスを更新するため、少し待つか同期的に処理する
+        }}
       />
     </>
   )
