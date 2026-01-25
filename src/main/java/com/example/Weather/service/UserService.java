@@ -10,6 +10,7 @@ import com.example.Weather.dto.LoginResponse;
 import com.example.Weather.dto.UpdateUserRequest;
 import com.example.Weather.dto.UserResponse;
 import com.example.Weather.util.JwtUtil;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 
@@ -19,8 +20,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil;
-
+    private final JwtUtil jwtUtil;    private final SupabaseStorageService supabaseStorageService;
     public User register(User user) {
 
         // メール重複チェック
@@ -54,7 +54,7 @@ public class UserService {
         // JWTトークンを生成
         String token = jwtUtil.generateToken(user.getId(), user.getEmail());
 
-        return new LoginResponse(token, user.getNickname(), user.getEmail());
+        return new LoginResponse(token, user.getNickname(), user.getEmail(), user.getId());
     }
 
     public UserResponse getUserById(@lombok.NonNull Long userId) {
@@ -65,6 +65,7 @@ public class UserService {
                 user.getId(),
                 user.getEmail(),
                 user.getNickname(),
+                user.getIconUrl(),
                 user.getBirthday(),
                 user.getHeight(),
                 user.getGender(),
@@ -84,6 +85,9 @@ public class UserService {
         // 更新可能なフィールドを更新
         if (request.getNickname() != null) {
             user.setNickname(request.getNickname());
+        }
+        if (request.getIconUrl() != null) {
+            user.setIconUrl(request.getIconUrl());
         }
         if (request.getBirthday() != null) {
             user.setBirthday(request.getBirthday());
@@ -117,6 +121,7 @@ public class UserService {
                 updatedUser.getId(),
                 updatedUser.getEmail(),
                 updatedUser.getNickname(),
+                updatedUser.getIconUrl(),
                 updatedUser.getBirthday(),
                 updatedUser.getHeight(),
                 updatedUser.getGender(),
@@ -127,5 +132,37 @@ public class UserService {
                 updatedUser.getBaseMetabolismLevel(),
                 updatedUser.getClothingSize(),
                 updatedUser.getStylePreference());
+    }
+
+    public UserResponse updateIcon(@lombok.NonNull Long userId, MultipartFile file) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
+
+        try {
+            String iconUrl = supabaseStorageService.uploadIcon(
+                    file.getBytes(),
+                    file.getOriginalFilename(),
+                    file.getContentType()
+            );
+
+            if (iconUrl != null) {
+                user.setIconUrl(iconUrl);
+                user.setUpdatedAt(LocalDateTime.now());
+                User updatedUser = userRepository.save(user);
+                return getUserById(updatedUser.getId());
+            } else {
+                throw new RuntimeException("画像のアップロードに失敗しました");
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("アイコンの更新中にエラーが発生しました: " + e.getMessage());
+        }
+    }
+
+    /**
+     * ユーザーをエンティティとして取得
+     */
+    public User getUserByIdEntity(@lombok.NonNull Long userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
     }
 }

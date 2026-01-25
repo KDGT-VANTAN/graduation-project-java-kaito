@@ -1,72 +1,129 @@
-import './PostCard.css'
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import './PostCard.css';
+import { likeService } from '../services/likeService';
+import { postService } from '../services/postService';
+import CommentModal from './CommentModal';
 
-function PostCard({ post }) {
-  const getWeatherIcon = (weather) => {
-    switch(weather) {
-      case '晴れ':
-        return (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-            <circle cx="12" cy="12" r="4"></circle>
-          </svg>
-        )
-      case '雨':
-        return (
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"></path>
-          </svg>
-        )
-      default:
-        return null
-    }
-  }
+const PostCard = ({ post, currentUserId, onPostDeleted, onLikeChange }) => {
+    const [isLiked, setIsLiked] = useState(post.isLiked);
+    const [likeCount, setLikeCount] = useState(post.likeCount);
+    const [showCommentModal, setShowCommentModal] = useState(false);
 
-  return (
-    <article className="post-card">
-      <div className="post-image">
-        <img src={post.image} alt={`${post.author}のコーデ`} />
-        <div className="post-overlay">
-          <button className="btn-icon-white">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-      <div className="post-content">
-        <div className="post-header">
-          <div className="post-author">
-            <div className="avatar">{post.authorInitial}</div>
-            <span className="author-name">{post.author}</span>
-          </div>
-          <div className="post-weather">
-            {getWeatherIcon(post.weather)}
-            <span>{post.weather}</span>
-          </div>
-        </div>
-        <div className="post-tags">
-          {post.tags.map((tag, index) => (
-            <span key={index} className="tag">{tag}</span>
-          ))}
-        </div>
-        <div className="post-stats">
-          <button className="stat-item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-            </svg>
-            <span>{post.likes}</span>
-          </button>
-          <button className="stat-item">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
-            </svg>
-            <span>{post.comments}</span>
-          </button>
-        </div>
-      </div>
-    </article>
-  )
-}
+    const handleLike = async () => {
+        try {
+            if (isLiked) {
+                await likeService.removeLike(post.id);
+                setIsLiked(false);
+                setLikeCount(likeCount - 1);
+            } else {
+                await likeService.addLike(post.id);
+                setIsLiked(true);
+                setLikeCount(likeCount + 1);
+            }
+            onLikeChange?.(post.id);
+        } catch (error) {
+            console.error('いいね処理エラー:', error);
+            alert(error.message);
+        }
+    };
 
-export default PostCard
+    const handleDeletePost = async () => {
+        if (!window.confirm('この投稿を削除してもよろしいですか？')) return;
 
+        try {
+            console.log(`投稿 ${post.id} を削除します...`);
+            // サーバーに削除リクエストを送信
+            await postService.deletePost(post.id);
+            console.log('✅ 投稿削除成功');
+            // フロントエンドから削除（UIから即座に消す）
+            onPostDeleted?.(post.id);
+        } catch (error) {
+            console.error('❌ 削除エラー:', error);
+            alert(`削除に失敗しました: ${error.message}`);
+        }
+    };
+
+    const formatDate = (dateString) => {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('ja-JP', {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+        });
+    };
+
+    return (
+        <div className="post-card">
+            {/* ヘッダー */}
+            <div className="post-header">
+                <Link to={`/user/${post.userId}`} className="user-info-link">
+                    <div className="user-info">
+                        <div className="user-avatar">
+                            {post.userIconUrl ? (
+                                <img src={post.userIconUrl} alt={post.nickname} className="user-avatar-img" />
+                            ) : (
+                                post.nickname?.charAt(0) || 'U'
+                            )}
+                        </div>
+                        <div>
+                            <h4 className="user-nickname">{post.nickname}</h4>
+                            <p className="post-date">{formatDate(post.createdAt)}</p>
+                        </div>
+                    </div>
+                </Link>
+                {post.isPostedByCurrentUser && (
+                    <button className="delete-btn" onClick={handleDeletePost} title="削除">
+                        ⋯
+                    </button>
+                )}
+            </div>
+
+            {/* 画像 */}
+            <div className="post-image">
+                <img src={post.imageUrl} alt="コーデ" />
+            </div>
+
+            {/* 天気・位置情報 */}
+            <div className="post-metadata">
+                {post.locationName && <span className="badge location">📍 {post.locationName}</span>}
+                {post.weatherCondition && <span className="badge weather">🌤 {post.weatherCondition}</span>}
+                {post.temperature !== null && <span className="badge temp">🌡 {post.temperature}°C</span>}
+                {post.category && <span className="badge category">🏷 {post.category}</span>}
+            </div>
+
+            {/* 説明 */}
+            {post.description && <p className="post-description">{post.description}</p>}
+
+            {/* アクション */}
+            <div className="post-actions">
+                <button
+                    className={`action-btn like-btn ${isLiked ? 'liked' : ''}`}
+                    onClick={handleLike}
+                    title="いいね"
+                >
+                    {isLiked ? '❤️' : '🤍'} {likeCount}
+                </button>
+                <button
+                    className="action-btn"
+                    onClick={() => setShowCommentModal(true)}
+                    title="コメント"
+                >
+                    💬 {post.commentCount}
+                </button>
+            </div>
+
+            {/* コメントモーダル */}
+            <CommentModal 
+                isOpen={showCommentModal}
+                onClose={() => setShowCommentModal(false)}
+                post={post}
+                formatDate={formatDate}
+            />
+        </div>
+    );
+};
+
+export default PostCard;

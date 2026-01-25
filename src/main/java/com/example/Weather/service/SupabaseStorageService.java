@@ -18,15 +18,30 @@ public class SupabaseStorageService {
     @Value("${supabase.key}")
     private String supabaseKey;
 
-    @Value("${supabase.bucket}")
-    private String bucketName;
+    @Value("${supabase.bucket.closet}")
+    private String closetBucket;
+
+    @Value("${supabase.bucket.posts}")
+    private String postsBucket;
+
+    @Value("${supabase.bucket.icons}")
+    private String iconsBucket;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
     public String uploadImage(byte[] imageBytes, String originalFilename, String contentType) {
+        // デフォルトでは投稿用バケットを使用（後方互換性のため）
+        return uploadImageToBucket(imageBytes, originalFilename, contentType, postsBucket);
+    }
+
+    public String uploadIcon(byte[] imageBytes, String originalFilename, String contentType) {
+        return uploadImageToBucket(imageBytes, originalFilename, contentType, iconsBucket);
+    }
+
+    public String uploadImageToBucket(byte[] imageBytes, String originalFilename, String contentType, String specificBucket) {
         try {
             String fileName = UUID.randomUUID().toString() + "_" + originalFilename;
-            String uploadUrl = String.format("%s/storage/v1/object/%s/%s", supabaseUrl, bucketName, fileName);
+            String uploadUrl = String.format("%s/storage/v1/object/%s/%s", supabaseUrl, specificBucket, fileName);
 
             HttpHeaders headers = new HttpHeaders();
             headers.setBearerAuth(supabaseKey);
@@ -43,14 +58,22 @@ public class SupabaseStorageService {
             );
 
             if (response.getStatusCode().is2xxSuccessful()) {
-                // Public URLを構築（バケットがパブリック設定である前提）
-                return String.format("%s/storage/v1/object/public/%s/%s", supabaseUrl, bucketName, fileName);
+                // Public URLを構築
+                return String.format("%s/storage/v1/object/public/%s/%s", supabaseUrl, specificBucket, fileName);
             } else {
-                log.error("Supabase Storageアップロード失敗: {}", response.getBody());
+                log.error("Supabase Storageアップロード失敗 (Bucket: {}): {}", specificBucket, response.getBody());
             }
         } catch (Exception e) {
             log.error("Supabase Storageへのアップロード中にエラーが発生しました", e);
         }
         return null;
+    }
+
+    public String getClosetBucket() {
+        return closetBucket;
+    }
+
+    public String getPostsBucket() {
+        return postsBucket;
     }
 }

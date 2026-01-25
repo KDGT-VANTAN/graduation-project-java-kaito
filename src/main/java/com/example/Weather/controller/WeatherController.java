@@ -17,6 +17,13 @@ public class WeatherController {
 
     @GetMapping
     public WeatherResponse getWeather(@RequestParam Double lat, @RequestParam Double lon) {
-        return weatherService.getPinpointWeather(lat, lon);
+        WeatherResponse response = weatherService.getPinpointWeather(lat, lon);
+        if (response == null) {
+            // エラー時は404または500ではなく、モックデータを返すか、エラーとして扱う
+            // フロントエンドで「取得失敗」を表示させるために、ここではあえて例外を投げるか
+            // あるいは空のオブジェクトを返す
+            throw new RuntimeException("Weather data not available for this location");
+        }
+        return response;
     }
 }

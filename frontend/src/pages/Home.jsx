@@ -1,181 +1,166 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import Header from '../components/Header'
 import WeatherWidget from '../components/WeatherWidget'
 import PostCard from '../components/PostCard'
 import SideMenu from '../components/SideMenu'
+import CreatePostModal from '../components/CreatePostModal'
+import { postService } from '../services/postService'
+import { geocodeService } from '../services/geocodeService'
 import './Home.css'
 
 function Home() {
-  const [selectedTag, setSelectedTag] = useState('デート')
-  const [posts, setPosts] = useState([
-    {
-      id: 1,
-      author: 'みさき',
-      authorInitial: 'M',
-      image: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=400&h=400&fit=crop',
-      weather: '晴れ',
-      tags: ['デート', 'カジュアル'],
-      likes: 128,
-      comments: 24
-    },
-    {
-      id: 2,
-      author: 'けんた',
-      authorInitial: 'K',
-      image: 'https://images.unsplash.com/photo-1539109136881-4be0616af9ef?w=400&h=400&fit=crop',
-      weather: '雨',
-      tags: ['運動', 'アクティブ'],
-      likes: 89,
-      comments: 15
-    },
-    {
-      id: 3,
-      author: 'はな',
-      authorInitial: 'H',
-      image: 'https://images.unsplash.com/photo-1512436991641-6745cdb1723f?w=400&h=400&fit=crop',
-      weather: '晴れ',
-      tags: ['通学/通勤', 'シンプル'],
-      likes: 156,
-      comments: 32
-    },
-    {
-      id: 4,
-      author: 'さくら',
-      authorInitial: 'S',
-      image: 'https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?w=400&h=400&fit=crop',
-      weather: '晴れ',
-      tags: ['デート', 'エレガント'],
-      likes: 203,
-      comments: 41
-    },
-    {
-      id: 5,
-      author: 'ゆい',
-      authorInitial: 'Y',
-      image: 'https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&h=400&fit=crop',
-      weather: '雨',
-      tags: ['通学/通勤', '雨の日'],
-      likes: 94,
-      comments: 18
-    },
-    {
-      id: 6,
-      author: 'りん',
-      authorInitial: 'R',
-      image: 'https://images.unsplash.com/photo-1506629905607-1b0c0b0b0b0b?w=400&h=400&fit=crop',
-      weather: '晴れ',
-      tags: ['カジュアル', 'リラックス'],
-      likes: 167,
-      comments: 28
-    }
-  ])
-
-  const [recommendPosts, setRecommendPosts] = useState([])
-  const [searchResults, setSearchResults] = useState([])
-  const [profilePosts, setProfilePosts] = useState([])
-
-  useEffect(() => {
-    // おすすめ投稿を設定
-    setRecommendPosts(posts.slice(0, 4))
-    // 検索結果を設定
-    setSearchResults(posts)
-    // プロフィール投稿を設定
-    setProfilePosts(posts.slice(0, 6))
-  }, [posts])
-
-  const handleScroll = () => {
-    const sections = ['home', 'post-section', 'search-section', 'profile-section']
-    const scrollPos = window.scrollY + 120
-    let current = 'home'
-
-    sections.forEach(sectionId => {
-      const section = document.getElementById(sectionId)
-      if (section && section.offsetTop <= scrollPos) {
-        current = sectionId
-      }
-    })
-
-    // ナビゲーションのアクティブ状態を更新
-    document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(link => {
-      const href = link.getAttribute('href')?.replace('#', '')
-      link.classList.toggle('active', href === current)
-    })
-  }
-
+  const [posts, setPosts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [showCreateModal, setShowCreateModal] = useState(false)
+  const [currentUser, setCurrentUser] = useState(null)
+  const [hasPostedToday, setHasPostedToday] = useState(false)
   const [location, setLocation] = useState({ lat: 35.6812, lon: 139.7671, name: '東京駅（デフォルト）' })
+  const [feedType, setFeedType] = useState('all') // 'all' or 'following'
+  const [showHint, setShowHint] = useState(false)
+  const [searchKeyword, setSearchKeyword] = useState('')
+  const [isSearching, setIsSearching] = useState(false)
+  const routerLocation = useLocation()
 
+  // ハッシュ（#post-section等）がある場合にスクロールする
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll)
+    if (routerLocation.hash) {
+      const id = routerLocation.hash.replace('#', '');
+      const element = document.getElementById(id);
+      if (element) {
+        // 少し遅延させないとマウント直後で位置がズレることがある
+        setTimeout(() => {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }, 300);
+      }
+    }
+  }, [routerLocation])
 
-    // 現在地の取得
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          setLocation({
-            lat: position.coords.latitude,
-            lon: position.coords.longitude,
-            name: '現在地付近'
-          })
-        },
-        (error) => {
-          console.error('Geolocation error:', error)
-          // エラー時はデフォルト（東京駅）のまま
-        }
-      )
+  // ユーザー情報を取得
+  useEffect(() => {
+    const userId = localStorage.getItem('userId')
+    if (userId) {
+      setCurrentUser({ id: userId });
+      // 投稿状況の確認
+      postService.checkPostStatus().then(setHasPostedToday).catch(console.error);
     }
 
-    return () => window.removeEventListener('scroll', handleScroll)
+    // 数秒後にヒントを表示し、さらに数秒後に消す
+    const timer = setTimeout(() => {
+      setShowHint(true);
+      const hideTimer = setTimeout(() => {
+        setShowHint(false);
+      }, 6000); // 6秒間表示
+      return () => clearTimeout(hideTimer);
+    }, 1500); // 1.5秒後に表示
+
+    return () => clearTimeout(timer);
   }, [])
 
-  const handlePostSubmit = (e) => {
-    e.preventDefault()
-    const formData = new FormData(e.target)
-    const newPost = {
-      id: posts.length + 1,
-      author: 'あなた',
-      authorInitial: 'Y',
-      image: formData.get('image') || 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=600&auto=format&fit=crop',
-      weather: '晴れ',
-      tags: [selectedTag],
-      likes: 0,
-      comments: 0
+  // 投稿データを取得
+  useEffect(() => {
+    const fetchPosts = async () => {
+      try {
+        setLoading(true)
+        let data;
+        
+        if (searchKeyword.trim()) {
+          data = await postService.searchPosts(searchKeyword.trim());
+          setIsSearching(true);
+        } else {
+          setIsSearching(false);
+          if (feedType === 'following') {
+            data = await postService.getFollowingUsersFeed()
+          } else {
+            data = await postService.getFeedNewest()
+          }
+        }
+        
+        setPosts(data.content || [])
+      } catch (error) {
+        console.error('投稿取得エラー:', error)
+      } finally {
+        setLoading(false)
+      }
     }
+
+    // デバウンス処理（検索ワードが変更された場合、少し待ってから実行）
+    const handler = setTimeout(() => {
+      fetchPosts();
+    }, searchKeyword.trim() ? 500 : 0);
+
+    return () => clearTimeout(handler);
+  }, [feedType, searchKeyword])
+
+  // 現在地の取得
+  useEffect(() => {
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          
+          try {
+            // 都道府県名を取得
+            const prefecture = await geocodeService.getPrefecture(lat, lon);
+            setLocation({
+              lat: lat,
+              lon: lon,
+              name: prefecture || '現在地'
+            });
+            console.log('位置情報取得成功:', prefecture || '現在地');
+          } catch (error) {
+            console.warn('ジオコーディングエラー:', error);
+            setLocation({
+              lat: lat,
+              lon: lon,
+              name: '現在地'
+            });
+          }
+        },
+        (error) => {
+          console.warn('位置情報取得エラー:', error.message)
+          console.log('デフォルト位置を使用します')
+        },
+        { timeout: 10000, enableHighAccuracy: false }
+      )
+    }
+  }, [])
+
+  const handlePostCreated = (newPost) => {
     setPosts([newPost, ...posts])
-    alert('投稿をプレビューに反映しました（ローカルデモ）')
-    e.target.reset()
+    setHasPostedToday(true)
+    setShowCreateModal(false)
   }
 
-  const handleSearch = (e) => {
-    e.preventDefault()
-    const formData = new FormData(e.target)
-    const keyword = formData.get('keyword')?.toLowerCase() || ''
-    const weather = formData.get('weather') || ''
-    const tag = formData.get('tag') || ''
-    const pref = formData.get('pref') || ''
-
-    const filtered = posts.filter(post => {
-      const matchKeyword = !keyword || post.author.toLowerCase().includes(keyword) || post.tags.some(t => t.toLowerCase().includes(keyword))
-      const matchWeather = !weather || post.weather === weather
-      const matchTag = !tag || post.tags.includes(tag)
-      return matchKeyword && matchWeather && matchTag
-    })
-
-    setSearchResults(filtered)
+  const handlePostDeleted = (postId) => {
+    setPosts(posts.filter(post => post.id !== postId))
+    // 削除された場合、再度投稿可能かチェック
+    postService.checkPostStatus().then(setHasPostedToday).catch(console.error);
   }
 
-  const handleClearFilter = () => {
-    setSearchResults(posts)
-    document.getElementById('searchForm')?.reset()
+  const handleLikeChange = (postId) => {
+    // いいね状態が変わった後、投稿を更新
+    const updatedPosts = posts.map(post =>
+      post.id === postId ? { ...post } : post
+    )
+    setPosts(updatedPosts)
   }
 
   return (
-    <div className="home-page">
+    <div id="home" className="home-page">
       <Header />
       <SideMenu />
 
+      {/* 投稿作成モーダル */}
+      <CreatePostModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onPostCreated={handlePostCreated}
+      />
+
       {/* メインコンテンツ */}
-      <main className="main" id="home">
+      <main className="main">
         <div className="container">
           {/* 天気情報 3カラムセクション */}
           <section className="triple-weather-grid">
@@ -183,8 +168,6 @@ function Home() {
             <WeatherWidget role="home" lat={location.lat} lon={location.lon} locationName={location.name} />
             <WeatherWidget role="fav" lat={location.lat} lon={location.lon} locationName={location.name} />
           </section>
-
-
 
           {/* クローゼットクイックリンク */}
           <section className="closet-quick-link-section">
@@ -200,172 +183,127 @@ function Home() {
             </Link>
           </section>
 
-          {/* フィルター */}
-          <section className="filters">
-            <div className="filter-group">
-              <select className="filter-select">
-                <option>都道府県を選択</option>
-                <option>東京都</option>
-                <option>神奈川県</option>
-                <option>大阪府</option>
-              </select>
-              <select className="filter-select">
-                <option>予定カテゴリ</option>
-                <option>デート</option>
-                <option>運動</option>
-                <option>通学/通勤</option>
-                <option>カジュアル</option>
-              </select>
-              <select className="filter-select">
-                <option>天気</option>
-                <option>晴れ</option>
-                <option>曇り</option>
-                <option>雨</option>
-                <option>雪</option>
-              </select>
-            </div>
-          </section>
-
-          {/* 投稿グリッド */}
-          <section className="posts-grid">
-            {posts.map(post => (
-              <PostCard key={post.id} post={post} />
-            ))}
-          </section>
-
-          {/* 投稿作成/おすすめセクション */}
-          <section className="panel-section" id="post-section">
-            <div className="section-header-inline">
-              <div>
-                <p className="section-kicker">Create / Recommend</p>
-                <h2>投稿してシェア、今日のおすすめをチェック</h2>
-              </div>
-              <div className="section-actions">
-                <button className="btn-secondary-large ghost" id="openPostTips">投稿ガイド</button>
-              </div>
-            </div>
-            <div className="panel-grid">
-              <div className="card card-solid">
-                <h3 className="card-title">コーデを投稿</h3>
-                <p className="card-desc">写真・天気・予定タグをつけてシェア</p>
-                <form className="form-grid" onSubmit={handlePostSubmit}>
-                  <label className="form-label">写真URL</label>
-                  <input className="form-input" name="image" placeholder="https://..." />
-                  <label className="form-label">タイトル</label>
-                  <input className="form-input" name="title" placeholder="晴れの日のデートコーデ" />
-                  <label className="form-label">予定タグ</label>
-                  <div className="chip-group">
-                    {['デート', '通学/通勤', '運動', '雨の日', '旅行'].map(tag => (
-                      <button
-                        key={tag}
-                        type="button"
-                        className={`chip ${selectedTag === tag ? 'selected' : ''}`}
-                        onClick={() => setSelectedTag(tag)}
-                      >
-                        {tag}
-                      </button>
-                    ))}
-                  </div>
-                  <label className="form-label">メモ</label>
-                  <textarea className="form-input" name="note" rows="3" placeholder="ポイントや気温を書いてシェア"></textarea>
-                  <button type="submit" className="btn-primary-large full">
-                    <span>投稿する</span>
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                      <line x1="12" y1="5" x2="12" y2="19"></line>
-                      <line x1="5" y1="12" x2="19" y2="12"></line>
-                    </svg>
-                  </button>
-                  <p className="helper-text">※今回はローカルでプレビュー表示のみ</p>
-                </form>
-              </div>
-              <div className="card card-ghost">
-                <div className="card-header-row">
-                  <h3 className="card-title">今日のおすすめ</h3>
-                  <button className="chip soft" onClick={() => setRecommendPosts([...posts].sort(() => Math.random() - 0.5).slice(0, 4))}>
-                    更新
-                  </button>
-                </div>
-                <div className="recommend-list">
-                  {recommendPosts.map(post => (
-                    <div key={post.id} className="recommend-card">
-                      <div className="recommend-thumb" style={{ backgroundImage: `url(${post.image})` }}></div>
-                      <div>
-                        <div className="recommend-title">{post.author}のコーデ</div>
-                        <div className="recommend-meta">{post.tags.join(' / ')} / {post.weather}</div>
-                        <div className="recommend-meta">♥ {post.likes}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </section>
-
           {/* 検索セクション */}
-          <section className="panel-section" id="search-section">
-            <div className="section-header-inline">
-              <div>
-                <p className="section-kicker">Search</p>
-                <h2>天気・予定・地域でコーデを検索</h2>
+          <section id="search-section" className="search-section">
+            <div className="search-container">
+              <div className="search-input-wrapper">
+                <svg className="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.35-4.35"></path>
+                </svg>
+                <input 
+                  type="text" 
+                  placeholder="ユーザー名、場所、詳細で検索..." 
+                  value={searchKeyword}
+                  onChange={(e) => setSearchKeyword(e.target.value)}
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                        // Enterキーでも検索（useEffectが反応する）
+                    }
+                  }}
+                />
+                {searchKeyword && (
+                  <button className="search-clear" onClick={() => setSearchKeyword('')} title="クリア">
+                    &times;
+                  </button>
+                )}
               </div>
-              <div className="section-actions">
-                <button className="btn-secondary-large ghost" onClick={handleClearFilter}>条件クリア</button>
+              <div className="search-help">
+                Enterキーでリアルタイム検索されます
               </div>
-            </div>
-            <form className="filter-bar" id="searchForm" onSubmit={handleSearch}>
-              <input className="filter-input" name="keyword" placeholder="キーワード（例: デート / スニーカー）" />
-              <select className="filter-input" name="weather">
-                <option value="">天気</option>
-                <option value="晴れ">晴れ</option>
-                <option value="曇り">曇り</option>
-                <option value="雨">雨</option>
-                <option value="雪">雪</option>
-              </select>
-              <select className="filter-input" name="tag">
-                <option value="">予定タグ</option>
-                <option value="デート">デート</option>
-                <option value="通学/通勤">通学/通勤</option>
-                <option value="運動">運動</option>
-                <option value="雨の日">雨の日</option>
-                <option value="旅行">旅行</option>
-              </select>
-              <select className="filter-input" name="pref">
-                <option value="">都道府県</option>
-                <option value="東京">東京</option>
-                <option value="神奈川">神奈川</option>
-                <option value="大阪">大阪</option>
-                <option value="福岡">福岡</option>
-              </select>
-              <button type="submit" className="btn-primary-large">検索</button>
-            </form>
-            <div className="search-results-grid">
-              {searchResults.map(post => (
-                <div key={post.id} className="search-card">
-                  <img src={post.image} alt={post.author} />
-                  <div className="search-card-body">
-                    <div className="meta-row">
-                      <span>東京</span>
-                      <span>{post.weather}</span>
-                    </div>
-                    <strong>{post.author}のコーデ</strong>
-                    <div className="tag">{post.tags[0]}</div>
-                    <p className="meta-row">いいね {post.likes} / コメント {post.comments}</p>
-                  </div>
-                </div>
-              ))}
             </div>
           </section>
 
+          {/* 投稿作成ボタンはFAB（プラスボタン）があるため削除 */}
+
+          {/* 投稿フィード */}
+          <section id="post-section" className="posts-feed" style={{ width: '100%', margin: '0 auto' }}>
+            <div className="feed-header">
+              <div className="feed-toggle-container">
+                <button 
+                  className={`feed-toggle-btn ${feedType === 'all' && !isSearching ? 'active' : ''}`}
+                  onClick={() => {
+                    setFeedType('all');
+                    setSearchKeyword('');
+                  }}
+                >
+                  みんなのコーデ
+                </button>
+                <button 
+                  className={`feed-toggle-btn ${feedType === 'following' && !isSearching ? 'active' : ''}`}
+                  onClick={() => {
+                    setFeedType('following');
+                    setSearchKeyword('');
+                  }}
+                >
+                  フォロー中
+                </button>
+              </div>
+              {isSearching && (
+                <div className="search-status">
+                  「{searchKeyword}」の検索結果 ({posts.length}件)
+                </div>
+              )}
+            </div>
+
+            {loading ? (
+              <div className="loading-spinner-container">
+                <div className="spinner"></div>
+                <span>読み込み中...</span>
+              </div>
+            ) : posts.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '60px 20px', backgroundColor: '#f5f5f5', borderRadius: '12px', marginBottom: '40px' }}>
+                <div style={{ fontSize: '48px', marginBottom: '16px' }}>📸</div>
+                <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '8px', color: '#333' }}>投稿がまだありません</h3>
+                <p style={{ color: '#666', marginBottom: '0' }}>右下のプラスボタンから最初のコーデを投稿しましょう！</p>
+              </div>
+            ) : (
+              <div className="posts-feed-grid">
+                {posts.map(post => (
+                  <PostCard
+                    key={post.id}
+                    post={post}
+                    currentUserId={currentUser?.id}
+                    onPostDeleted={handlePostDeleted}
+                    onLikeChange={handleLikeChange}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
         </div>
       </main>
 
-      {/* フローティングアクションボタン */}
-      <button className="fab" onClick={() => document.getElementById('post-section')?.scrollIntoView({ behavior: 'smooth' })}>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <line x1="12" y1="5" x2="12" y2="19"></line>
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      </button>
+      {/* フローティングアクションボタン (常に表示) */}
+      <div className="fab-container">
+        {showHint && !hasPostedToday && (
+          <div className="fab-hint">
+            ここから今日のコーデを投稿しよう！
+          </div>
+        )}
+        <button
+          className={`fab ${hasPostedToday ? 'disabled' : ''}`}
+          onClick={() => {
+            if (hasPostedToday) {
+              return;
+            }
+            setShowCreateModal(true);
+          }}
+          title={hasPostedToday ? '本日の投稿は完了しています' : '新しいコーデを投稿'}
+          disabled={hasPostedToday}
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            {hasPostedToday ? (
+              <path d="M20 6L9 17l-5-5"></path>
+            ) : (
+              <>
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </>
+            )}
+          </svg>
+        </button>
+      </div>
     </div>
   )
 }

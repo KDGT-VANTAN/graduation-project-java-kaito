@@ -47,8 +47,8 @@
 }
 
 .nav-link.active {
-  color: #FF6B9D;
-  background-color: rgba(255, 107, 157, 0.1);
+  color: #FFFFFF;
+  background-color: #FF6B9D;
 }
 
 .header-actions {
@@ -72,6 +72,25 @@
 .btn-icon:hover {
   background-color: #F8F9FA;
   color: #FF6B9D;
+}
+
+.header-user-avatar-btn {
+  padding: 4px;
+  overflow: hidden;
+}
+
+.header-user-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mobile-menu-user-icon {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .hamburger {

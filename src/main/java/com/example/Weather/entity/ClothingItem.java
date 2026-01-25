@@ -2,6 +2,8 @@ package com.example.Weather.entity;
 
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
+import lombok.EqualsAndHashCode;
 import java.time.LocalDateTime;
 import java.util.Set;
 
@@ -16,6 +18,8 @@ public class ClothingItem {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private User user;
 
     @Column(nullable = false)
@@ -24,7 +28,7 @@ public class ClothingItem {
     @Column(nullable = false)
     private String size; // S, M, L, XL, Free 等
 
-    @Column(name = "image_url")
+    @Column(name = "image_url", columnDefinition = "TEXT")
     private String imageUrl; // 服の画像URL
 
     private String color; // AIで解析された色

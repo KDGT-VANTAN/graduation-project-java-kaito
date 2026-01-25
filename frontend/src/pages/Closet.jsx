@@ -214,7 +214,10 @@ function Closet() {
           )}
 
           {loading ? (
-            <div className="loading">読み込み中...</div>
+            <div className="loading-spinner-container">
+              <div className="spinner"></div>
+              <p>クローゼットを読み込み中...</p>
+            </div>
           ) : error ? (
             <div className="error">{error}</div>
           ) : items.length === 0 ? (

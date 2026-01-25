@@ -6,8 +6,9 @@ import { locationService } from '../services/locationService';
 import LocationMapPicker from '../components/LocationMapPicker';
 import './Account.css';
 
-function Account() {
+const Account = () => {
     const navigate = useNavigate();
+    const currentUserId = localStorage.getItem('userId');
     const [userInfo, setUserInfo] = useState(null);
     const [formData, setFormData] = useState({
         nickname: '',
@@ -22,8 +23,10 @@ function Account() {
     });
     const [isLoading, setIsLoading] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
+    const [isUploadingIcon, setIsUploadingIcon] = useState(false);
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
+    const fileInputRef = useRef(null);
 
     useEffect(() => {
         // ログインチェック
@@ -120,13 +123,54 @@ function Account() {
         setSuccess('');
     };
 
+    const handleIconClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleIconChange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // ファイル形式チェック
+        if (!file.type.startsWith('image/')) {
+            setError('画像ファイルを選択してください');
+            return;
+        }
+
+        // サイズチェック (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            setError('ファイルサイズは5MB以下にしてください');
+            return;
+        }
+
+        setIsUploadingIcon(true);
+        setError('');
+        setSuccess('');
+
+        try {
+            const updated = await authService.updateUserIcon(file);
+            setUserInfo(updated);
+            setSuccess('アイコンを更新しました！');
+            setTimeout(() => setSuccess(''), 3000);
+        } catch (err) {
+            console.error('Icon upload error:', err);
+            setError(err.message || 'アイコンのアップロードに失敗しました');
+        } finally {
+            setIsUploadingIcon(false);
+        }
+    };
+
     return (
         <div className="account-page">
             <Header />
             <main className="account-main">
                 <div className="account-container">
-                    <div className="account-header-section">
-                        <h1 className="account-page-title">アカウント設定</h1>
+                    <div className="account-header-section">                        <button 
+                            className="back-to-profile-btn"
+                            onClick={() => navigate(`/user/${currentUserId}`)}
+                        >
+                            ← プロフィールに戻る
+                        </button>                        <h1 className="account-page-title">アカウント設定</h1>
                         <p className="account-page-subtitle">プロフィール情報を管理</p>
                     </div>
 
@@ -166,6 +210,30 @@ function Account() {
                                             編集
                                         </button>
                                     )}
+                                </div>
+
+                                <div className="account-profile-image-section">
+                                    <div className="account-avatar-wrapper" onClick={handleIconClick}>
+                                        {userInfo?.iconUrl ? (
+                                            <img src={userInfo.iconUrl} alt="User Icon" className="account-avatar-img" />
+                                        ) : (
+                                            <div className="account-avatar-placeholder">
+                                                {userInfo?.nickname?.charAt(0) || '?'}
+                                            </div>
+                                        )}
+                                        <div className="account-avatar-overlay">
+                                            <span>📷</span>
+                                        </div>
+                                        {isUploadingIcon && <div className="account-avatar-loading">...</div>}
+                                    </div>
+                                    <input 
+                                        type="file" 
+                                        ref={fileInputRef} 
+                                        onChange={handleIconChange} 
+                                        style={{ display: 'none' }} 
+                                        accept="image/*"
+                                    />
+                                    <p className="account-avatar-hint">クリックしてアイコンを変更</p>
                                 </div>
 
                                 <form onSubmit={handleSubmit}>

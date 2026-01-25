@@ -10,7 +10,7 @@ import './WeatherWidget.css';
 const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initialName, role = 'gps' }) => {
     const navigate = useNavigate();
     const [weather, setWeather] = useState(null);
-    const [loading, setLoading] = useState(true);
+    const [loading, setLoading] = useState(false); // 初期値はfalseにする
     const [error, setError] = useState(null);
     const [locations, setLocations] = useState([]);
     const [selectedLocation, setSelectedLocation] = useState(null);
@@ -54,6 +54,9 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     useEffect(() => {
         if (selectedLocation?.lat && selectedLocation?.lon) {
             fetchWeather(selectedLocation.lat, selectedLocation.lon);
+        } else if (role !== 'gps' || (initialLat && initialLon)) {
+            // GPSロール以外で地点がない、またはGPSロールで初期位置がない場合はローディングを解除
+            setLoading(false);
         }
     }, [selectedLocation?.lat, selectedLocation?.lon, selectedLocation?.id]);
 
@@ -309,128 +312,6 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
         </div>
     );
 
-    if (loading && !weather) return <div className="weather-widget loading">天気を読み込み中...</div>;
-
-    // 自宅や登録地点が未設定の場合の表示
-    if (!selectedLocation && !loading) {
-        return (
-            <div className="weather-widget placeholder-widget">
-                <div className="weather-header-standalone">
-                    <span className="card-name">{role === 'home' ? '自宅' : '登録地点'}</span>
-                </div>
-                <div className="setup-container">
-                    <p className="setup-hint">{role === 'home' ? 'よく使う場所（都道府県）を選んでください' : '気になる地点を追加してください'}</p>
-                    <form onSubmit={handleAddLocation} className="quick-add-form">
-                        {role === 'home' ? (
-                            <>
-                                <select
-                                    value={newLocName}
-                                    onChange={(e) => setNewLocName(e.target.value)}
-                                    className="quick-add-input"
-                                    disabled={isManaging}
-                                >
-                                    <option value="">都道府県を選択</option>
-                                    {PREFECTURES.map(pref => (
-                                        <option key={pref} value={pref}>{pref}</option>
-                                    ))}
-                                </select>
-                                {newLocName && (
-                                    <input
-                                        type="text"
-                                        placeholder="市区町村を入力（例: 渋谷区）"
-                                        value={newLocCity}
-                                        onChange={(e) => setNewLocCity(e.target.value)}
-                                        className="quick-add-input"
-                                        disabled={isManaging}
-                                    />
-                                )}
-                            </>
-                        ) : (
-                            <div className="location-search-container">
-                                <input
-                                    type="text"
-                                    placeholder="例: 大阪"
-                                    value={newLocName}
-                                    onChange={(e) => {
-                                        setNewLocName(e.target.value);
-                                        handleSearchCandidates(e.target.value);
-                                    }}
-                                    onClick={(e) => e.stopPropagation()}
-                                    className="quick-add-input"
-                                    disabled={isManaging}
-                                    autoComplete="off"
-                                />
-                                {(showCandidates || searchLoading) && (
-                                    <div className="search-candidates-dropdown" onClick={(e) => e.stopPropagation()}>
-                                        {searchLoading ? (
-                                            <div className="candidate-item loading">
-                                                <div className="candidate-name">検索中...</div>
-                                            </div>
-                                        ) : searchCandidates.length > 0 ? (
-                                            searchCandidates.map((candidate, idx) => (
-                                                <div 
-                                                    key={idx} 
-                                                    className="candidate-item"
-                                                    onClick={(e) => {
-                                                        e.stopPropagation();
-                                                        handleSelectCandidate(candidate);
-                                                    }}
-                                                >
-                                                    <div className="candidate-name">{candidate.displayName}</div>
-                                                    <div className="candidate-address">{candidate.formalAddress}</div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className="candidate-item no-results">
-                                                <div className="candidate-name">見つかりません</div>
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        <button type="submit" className="btn-setup" disabled={isManaging || !newLocName.trim()}>
-                            {isManaging ? '追加中...' : manageSuccess ? '追加完了!' : '追加'}
-                        </button>
-                    </form>
-                    <div className="or-divider-inline">または</div>
-                    <button 
-                        className="map-search-btn-inline" 
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setShowMapPicker(true);
-                        }}
-                        disabled={isManaging}
-                    >
-                        📍 地図から選択
-                    </button>
-                    {manageSuccess && <p className="quick-add-success">{manageSuccess}</p>}
-                    {manageError && <p className="quick-add-error">{manageError}</p>}
-                    {role === 'home' && (
-                        <button className="link-btn-mini" onClick={() => window.location.href = '/account'}>
-                            プロフィール設定へ
-                        </button>
-                    )}
-                </div>
-            </div>
-        );
-    }
-
-    if (error) return <div className="weather-widget error">{error}</div>;
-    if (!weather || !weather.wxdata || weather.wxdata.length === 0) return null;
-
-    // 気象データの抽出
-    const wxData = weather.wxdata?.[0];
-    if (!wxData) return null;
-
-    const currentData = wxData.srf?.[0];
-    const todaySummary = wxData.mrf?.[0];
-    const dailyForecast = wxData.mrf?.slice(1, 4) || [];
-
-    if (!currentData || !todaySummary) {
-        return <div className="weather-widget error">データが不完全です</div>;
-    }
-
     const getWeatherIconUrl = (wxCode) => `https://tpf.weathernews.jp/wxicon/152/${wxCode}.png`;
 
     const calculatePrecipitationProb = (data, mrfData) => {
@@ -498,38 +379,135 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
         }
     };
 
-    return (
-        <div className={`weather-widget role-${role}`} onClick={handleWeatherClick} style={{ cursor: 'pointer' }}>
-            <div className="weather-header-standalone">
-                <div className="location-info-main">
-                    <span className="card-name">
-                        {cleanAddress(selectedLocation?.formalAddress) || selectedLocation?.name || '---'}
-                    </span>
-                    {selectedLocation?.lat && (
-                        <a
-                            href={`https://www.google.com/maps?q=${selectedLocation.lat},${selectedLocation.lon}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="map-link"
-                            title="地図で確認"
-                        >
-                            📍
-                        </a>
+    const renderContent = () => {
+        if (error) return <div className="weather-widget error">{error}</div>;
+
+        // 1. 地点がない場合は設定画面を表示
+        if (!selectedLocation && !loading) {
+            const isLoggedIn = authService.isAuthenticated();
+            return (
+                <div className="setup-container">
+                    {!isLoggedIn ? (
+                        <div className="auth-prompt">
+                            <p className="setup-hint">ログインして地点を登録</p>
+                            <button className="btn-setup" onClick={() => navigate('/')}>
+                                ログイン / 新規登録
+                            </button>
+                        </div>
+                    ) : (
+                        <>
+                            <p className="setup-hint">{role === 'home' ? 'よく使う場所（都道府県）を選んでください' : '気になる地点を追加してください'}</p>
+                            <form onSubmit={handleAddLocation} className="quick-add-form">
+                                {role === 'home' ? (
+                                    <>
+                                        <select
+                                            value={newLocName}
+                                            onChange={(e) => setNewLocName(e.target.value)}
+                                            className="quick-add-input"
+                                            disabled={isManaging}
+                                        >
+                                            <option value="">都道府県を選択</option>
+                                            {PREFECTURES.map(pref => (
+                                                <option key={pref} value={pref}>{pref}</option>
+                                            ))}
+                                        </select>
+                                        {newLocName && (
+                                            <input
+                                                type="text"
+                                                placeholder="市区町村 (例: 渋谷区)"
+                                                value={newLocCity}
+                                                onChange={(e) => setNewLocCity(e.target.value)}
+                                                className="quick-add-input"
+                                                disabled={isManaging}
+                                            />
+                                        )}
+                                    </>
+                                ) : (
+                                    <div className="location-search-container">
+                                        <input
+                                            type="text"
+                                            placeholder="例: 大阪"
+                                            value={newLocName}
+                                            onChange={(e) => {
+                                                setNewLocName(e.target.value);
+                                                handleSearchCandidates(e.target.value);
+                                            }}
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="quick-add-input"
+                                            disabled={isManaging}
+                                            autoComplete="off"
+                                        />
+                                        {(showCandidates || searchLoading) && (
+                                            <div className="search-candidates-dropdown" onClick={(e) => e.stopPropagation()}>
+                                                {searchLoading ? (
+                                                    <div className="candidate-item loading">
+                                                        <div className="candidate-name">検索中...</div>
+                                                    </div>
+                                                ) : searchCandidates.length > 0 ? (
+                                                    searchCandidates.map((candidate, idx) => (
+                                                        <div 
+                                                            key={idx} 
+                                                            className="candidate-item"
+                                                            onClick={(e) => {
+                                                                e.stopPropagation();
+                                                                handleSelectCandidate(candidate);
+                                                            }}
+                                                        >
+                                                            <div className="candidate-name">{candidate.displayName}</div>
+                                                            <div className="candidate-address">{candidate.formalAddress}</div>
+                                                        </div>
+                                                    ))
+                                                ) : (
+                                                    <div className="candidate-item no-results">
+                                                        <div className="candidate-name">見つかりません</div>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        )}
+                                    </div>
+                                )}
+                                <button type="submit" className="btn-setup" disabled={isManaging || !newLocName.trim()}>
+                                    {isManaging ? '追加中...' : manageSuccess ? '追加完了!' : '追加'}
+                                </button>
+                            </form>
+                            <div className="or-divider-inline">または</div>
+                            <button 
+                                className="map-search-btn-inline" 
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setShowMapPicker(true);
+                                }}
+                                disabled={isManaging}
+                            >
+                                📍 地図から選択
+                            </button>
+                        </>
                     )}
+                    {manageError && <p className="manage-error-msg">{manageError}</p>}
                 </div>
-                {role === 'fav' && favoriteLocations.length > 1 && (
-                    <button className="fav-cycle-btn-inline" onClick={(e) => {e.stopPropagation(); handleNextFavorite(e);}}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                            <path d="M9 18l6-6-6-6" />
-                        </svg>
-                    </button>
-                )}
-                {role === 'fav' && <button className="manage-mini-btn" onClick={(e) => {e.stopPropagation(); setShowManager(!showManager);}}>⚙️</button>}
-            </div>
+            );
+        }
 
-            {/* 地点管理オーバーレイ */}
-            {showManager && renderManagerOverlay()}
+        // 2. 読み込み中
+        if (selectedLocation && (loading || !weather)) {
+            return (
+                <div className="loading-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                    <div className="spinner"></div>
+                    <p style={{ fontSize: '12px', color: '#94a3b8' }}>{selectedLocation?.name}の天気を読み込み中...</p>
+                </div>
+            );
+        }
 
+        // 3. 通常表示
+        if (!weather || !weather.wxdata?.[0]) return null;
+        const wxData = weather.wxdata[0];
+        const currentData = wxData.srf?.[0];
+        const todaySummary = wxData.mrf?.[0];
+        const dailyForecast = wxData.mrf?.slice(1, 4) || [];
+
+        if (!currentData || !todaySummary) return <div className="error">データが不完全です</div>;
+
+        return (
             <div className="weather-content-wrapper" key={selectedLocation?.id || 'default'}>
                 <div className="weather-current">
                     <div className="weather-main">
@@ -572,6 +550,46 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                     ))}
                 </div>
             </div>
+        );
+    };
+
+    return (
+        <div className={`weather-widget role-${role} ${!selectedLocation && !loading ? 'placeholder-widget' : ''} ${selectedLocation && (loading || !weather) ? 'loading' : ''}`} 
+             onClick={handleWeatherClick} 
+             style={{ cursor: selectedLocation?.lat && selectedLocation?.lon ? 'pointer' : 'default' }}>
+            
+            <div className="weather-header-standalone">
+                <div className="location-info-main">
+                    <span className="card-name">
+                        {cleanAddress(selectedLocation?.formalAddress) || selectedLocation?.name || (role === 'home' ? '自宅' : role === 'gps' ? '現在地' : '登録地点')}
+                    </span>
+                    {selectedLocation?.lat && (
+                        <a
+                            href={`https://www.google.com/maps?q=${selectedLocation.lat},${selectedLocation.lon}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="map-link"
+                            title="地図で確認"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            📍
+                        </a>
+                    )}
+                </div>
+                {role === 'fav' && favoriteLocations.length > 1 && (
+                    <button className="fav-cycle-btn-inline" onClick={(e) => {e.stopPropagation(); handleNextFavorite(e);}}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                            <path d="M9 18l6-6-6-6" />
+                        </svg>
+                    </button>
+                )}
+                {role === 'fav' && <button className="manage-mini-btn" onClick={(e) => {e.stopPropagation(); setShowManager(!showManager);}}>⚙️</button>}
+            </div>
+
+            {/* 地点管理オーバーレイ */}
+            {showManager && renderManagerOverlay()}
+
+            {renderContent()}
 
             {/* 地図ピッカーモーダル */}
             {showMapPicker && (

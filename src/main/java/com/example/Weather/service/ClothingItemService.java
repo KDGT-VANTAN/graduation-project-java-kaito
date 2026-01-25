@@ -26,6 +26,7 @@ public class ClothingItemService {
     private final ClothingItemRepository clothingItemRepository;
     private final UserRepository userRepository;
     private final AIService aiService;
+    private final SupabaseStorageService supabaseStorageService;
 
     public ClothingItemResponse saveItem(Long userId, ClothingItem item) {
         User user = userRepository.findById(userId)
@@ -47,18 +48,23 @@ public class ClothingItemService {
         item.setScenes(scenes);
 
         if (imageFile != null && !imageFile.isEmpty()) {
-            byte[] bytes = imageFile.getBytes();
-
-            // 画像の保存処理のみを行う（AI解析は不要との指示によりカット）
-            String fileName = UUID.randomUUID().toString() + "_" + imageFile.getOriginalFilename();
-            Path uploadPath = Paths.get("uploads");
-            if (!Files.exists(uploadPath)) {
-                Files.createDirectories(uploadPath);
+            try {
+                byte[] bytes = imageFile.getBytes();
+                String imageUrl = supabaseStorageService.uploadImageToBucket(
+                        bytes,
+                        imageFile.getOriginalFilename(),
+                        imageFile.getContentType() != null ? imageFile.getContentType() : "image/jpeg",
+                        supabaseStorageService.getClosetBucket()
+                );
+                
+                if (imageUrl != null) {
+                    item.setImageUrl(imageUrl);
+                } else {
+                    throw new RuntimeException("Supabase Storageへのアップロードに失敗しました");
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("画像の処理中にエラーが発生しました", e);
             }
-            Path filePath = uploadPath.resolve(fileName);
-            Files.write(filePath, bytes);
-
-            item.setImageUrl("/uploads/" + fileName);
         }
 
         ClothingItem saved = clothingItemRepository.save(item);
