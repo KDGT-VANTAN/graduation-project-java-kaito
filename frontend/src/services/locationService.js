@@ -1,7 +1,9 @@
 import axios from 'axios';
 import { authService } from './authService';
 
-const API_URL = 'http://localhost:8080/api/user/locations';
+const API_URL = import.meta.env.VITE_API_BASE_URL 
+    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations` 
+    : 'http://localhost:8080/api/user/locations';
 
 const getAuthHeaders = () => {
     const token = authService.getToken();
