@@ -27,6 +27,12 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
 
         try {
             const response = await authService.login(formData.email, formData.password);
+            
+            if (response.email_verification_required) {
+                setError('メールアドレスの確認が完了していません。送信されたメールを確認してください。');
+                return;
+            }
+
             console.log('Logged in successfully:', response);
 
             // フォームをクリア
@@ -38,7 +44,6 @@ const LoginModal = ({ isOpen, onClose, onLoginSuccess }) => {
             }
 
             onClose();
-            alert(`ログイン成功！ようこそ、${response.nickname}さん！`);
         } catch (err) {
             console.error('Login error:', err);
             setError(err.message || 'ログインに失敗しました。もう一度お試しください。');

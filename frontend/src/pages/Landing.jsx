@@ -34,7 +34,7 @@ function Landing() {
                 <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
                 <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
               </svg>
-              <span className="logo-text">WeatherFashion</span>
+              <span className="logo-text">DayFit</span>
             </div>
             <nav className="header-nav">
               <a href="#features" className="nav-link">機能</a>
@@ -53,7 +53,7 @@ function Landing() {
       < section className="hero" >
         <div className="container">
           <div className="hero-content">
-            <h1 className="hero-title">WeatherFashion</h1>
+            <h1 className="hero-title">DayFit</h1>
             <p className="hero-subtitle">天気に合わせたおしゃれなコーデが見つかる</p>
             <p className="hero-description">
               天気予報と服装投稿が一つになった、新しいファッションコミュニティ。<br />
@@ -352,7 +352,7 @@ function Landing() {
                   <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
                   <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
                 </svg>
-                <span className="logo-text">WeatherFashion</span>
+                <span className="logo-text">DayFit</span>
               </div>
               <p className="footer-description">
                 天気に合わせたおしゃれなコーデが見つかる
@@ -377,7 +377,7 @@ function Landing() {
             </div>
           </div>
           <div className="footer-bottom">
-            <p>&copy; 2024 WeatherFashion. All rights reserved.</p>
+            <p>&copy; 2024 DayFit. All rights reserved.</p>
           </div>
         </div>
       </footer >

@@ -61,6 +61,17 @@ public class UserService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
 
+        return convertToResponse(user);
+    }
+
+    public UserResponse getUserByEmail(@lombok.NonNull String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("ユーザーが見つかりません"));
+
+        return convertToResponse(user);
+    }
+
+    private UserResponse convertToResponse(User user) {
         return new UserResponse(
                 user.getId(),
                 user.getEmail(),

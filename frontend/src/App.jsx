@@ -1,4 +1,5 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import Landing from './pages/Landing'
 import Home from './pages/Home'
 import Account from './pages/Account'
@@ -18,6 +19,25 @@ const ProtectedRoute = ({ children }) => {
 };
 
 function App() {
+  const [isInitializing, setIsInitializing] = useState(true);
+
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        await authService.getCurrentUser();
+      } catch (e) {
+        console.error('Auth initialization failed', e);
+      } finally {
+        setIsInitializing(false);
+      }
+    };
+    initAuth();
+  }, []);
+
+  if (isInitializing) {
+    return <div className="loading-screen">読み込み中...</div>;
+  }
+
   return (
     <Router>
       <Routes>

@@ -45,6 +45,11 @@ public class UserController {
         return userService.login(loginRequest);
     }
 
+    @GetMapping("/sync")
+    public UserResponse syncUser(@RequestParam String email) {
+        return userService.getUserByEmail(email);
+    }
+
     @GetMapping("/me")
     public UserResponse getCurrentUser(HttpServletRequest request) {
         Long userId = (Long) request.getAttribute("userId");
