@@ -29,7 +29,7 @@ services:
     env: static
     repo: https://github.com/KDGT-VANTAN/graduation-project-java-kaito
     branch: develop
-    rootContext: frontend
+    rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     plan: free
