@@ -3,24 +3,36 @@ services:
   - type: web
     name: dayfit-backend
     env: docker
+    repo: https://github.com/KDGT-VANTAN/graduation-project-java-kaito
+    branch: develop
     dockerContext: .
     dockerfilePath: Dockerfile
     plan: free
-    healthCheckPath: /api/posts/popular # Or any public endpoint
+    healthCheckPath: /api/posts/popular
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: TZ
         value: Asia/Tokyo
+      - key: SPRING_DATASOURCE_URL
+      - key: SPRING_DATASOURCE_USERNAME
+      - key: SPRING_DATASOURCE_PASSWORD
+      - key: JWT_SECRET
+      - key: WEATHERNEWS_API_KEY
+      - key: GOOGLE_AI_API_KEY
+      - key: SUPABASE_URL
+      - key: SUPABASE_KEY
 
   # Frontend: Static Site
   - type: web
     name: dayfit-frontend
     env: static
+    repo: https://github.com/KDGT-VANTAN/graduation-project-java-kaito
+    branch: develop
+    rootContext: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist
     plan: free
-    rootContext: frontend
     envVars:
       - key: VITE_API_BASE_URL
         fromService:
