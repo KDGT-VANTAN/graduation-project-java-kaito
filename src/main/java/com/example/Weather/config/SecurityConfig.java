@@ -34,9 +34,8 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                    .requestMatchers("/api/user/register", "/api/user/login").permitAll()
+                    .requestMatchers("/api/user/register", "/api/user/login", "/api/user/sync").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/user/*").permitAll()
-                    .requestMatchers("/uploads/**").permitAll()
                     .requestMatchers("/api/user/locations/search", "/api/user/locations/reverse").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/follows/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()

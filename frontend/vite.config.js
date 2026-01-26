@@ -13,10 +13,6 @@ export default defineConfig({
       '/api': {
         target: API_BASE_URL,
         changeOrigin: true,
-      },
-      '/uploads': {
-        target: API_BASE_URL,
-        changeOrigin: true,
       }
     }
   }
