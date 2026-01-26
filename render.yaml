@@ -14,7 +14,7 @@ services:
         value: Asia/Tokyo
 
   # Frontend: Static Site
-  - type: static
+  - type: web
     name: dayfit-frontend
     env: static
     buildCommand: npm install && npm run build
