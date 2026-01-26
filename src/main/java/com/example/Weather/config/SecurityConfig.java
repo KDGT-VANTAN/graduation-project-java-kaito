@@ -35,6 +35,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers("/api/user/register", "/api/user/login", "/api/user/sync").permitAll()
+                    .requestMatchers("/health").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/user/*").permitAll()
                     .requestMatchers("/api/user/locations/search", "/api/user/locations/reverse").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/follows/**").permitAll()

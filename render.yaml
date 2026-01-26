@@ -9,7 +9,7 @@ services:
     dockerContext: .
     dockerfilePath: Dockerfile
     plan: free
-    healthCheckPath: /api/posts/popular
+    healthCheckPath: /health
     envVars:
       - key: SPRING_PROFILES_ACTIVE
         value: prod
