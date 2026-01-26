@@ -31,20 +31,17 @@ services:
       - key: SUPABASE_KEY
         sync: false
 
-  # Frontend: Static Site
-  - type: web
+  # Frontend: Static Site (静的サイトとして定義)
+  - type: static
     name: dayfit-frontend
-    env: static
     repo: https://github.com/KDGT-VANTAN/graduation-project-java-kaito
     branch: develop
     rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist
-    plan: free
     envVars:
       - key: VITE_API_BASE_URL
-        sync: false # バックエンドのURLを手動で入力するように変更
-
+        sync: false
     routes:
       - type: rewrite
         source: /*
