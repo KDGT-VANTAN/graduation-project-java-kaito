@@ -20,7 +20,9 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final JwtUtil jwtUtil;    private final SupabaseStorageService supabaseStorageService;
+    private final JwtUtil jwtUtil;
+    private final SupabaseStorageService supabaseStorageService;
+
     public User register(User user) {
 
         // メール重複チェック
@@ -72,21 +74,22 @@ public class UserService {
     }
 
     private UserResponse convertToResponse(User user) {
-        return new UserResponse(
-                user.getId(),
-                user.getEmail(),
-                user.getNickname(),
-                user.getIconUrl(),
-                user.getBirthday(),
-                user.getHeight(),
-                user.getGender(),
-                user.getProvider(),
-                user.getCreatedAt(),
-                user.getTemperatureSensitivity(),
-                user.getActivityLevel(),
-                user.getBaseMetabolismLevel(),
-                user.getClothingSize(),
-                user.getStylePreference());
+        UserResponse response = new UserResponse();
+        response.setId(user.getId());
+        response.setEmail(user.getEmail());
+        response.setNickname(user.getNickname());
+        response.setIconUrl(user.getIconUrl());
+        response.setBirthday(user.getBirthday());
+        response.setHeight(user.getHeight());
+        response.setGender(user.getGender());
+        response.setProvider(user.getProvider());
+        response.setCreatedAt(user.getCreatedAt());
+        response.setTemperatureSensitivity(user.getTemperatureSensitivity());
+        response.setActivityLevel(user.getActivityLevel());
+        response.setBaseMetabolismLevel(user.getBaseMetabolismLevel());
+        response.setClothingSize(user.getClothingSize());
+        response.setStylePreference(user.getStylePreference());
+        return response;
     }
 
     public UserResponse updateUser(@lombok.NonNull Long userId, UpdateUserRequest request) {
@@ -128,21 +131,7 @@ public class UserService {
         user.setUpdatedAt(LocalDateTime.now());
         User updatedUser = userRepository.save(user);
 
-        return new UserResponse(
-                updatedUser.getId(),
-                updatedUser.getEmail(),
-                updatedUser.getNickname(),
-                updatedUser.getIconUrl(),
-                updatedUser.getBirthday(),
-                updatedUser.getHeight(),
-                updatedUser.getGender(),
-                updatedUser.getProvider(),
-                updatedUser.getCreatedAt(),
-                updatedUser.getTemperatureSensitivity(),
-                updatedUser.getActivityLevel(),
-                updatedUser.getBaseMetabolismLevel(),
-                updatedUser.getClothingSize(),
-                updatedUser.getStylePreference());
+        return convertToResponse(updatedUser);
     }
 
     public UserResponse updateIcon(@lombok.NonNull Long userId, MultipartFile file) {
