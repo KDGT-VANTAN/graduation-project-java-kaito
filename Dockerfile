@@ -24,4 +24,4 @@ COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
 
 # アプリケーションの実行
-ENTRYPOINT ["java", "-Duser.timezone=Asia/Tokyo", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xmx384m", "-Xms384m", "-Duser.timezone=Asia/Tokyo", "-jar", "app.jar"]
