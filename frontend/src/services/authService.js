@@ -1,10 +1,71 @@
 // 認証サービス
+import { supabase } from '../utils/supabase';
 
 const API_BASE_URL = 'http://localhost:8080/api/user';
 
 export const authService = {
+    // 新規登録
+    async register(nickname, email, password) {
+        // 1. Supabase Authでユーザー作成
+        const { data: authData, error: authError } = await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+                data: {
+                    nickname: nickname
+                }
+            }
+        });
+
+        if (authError) {
+            throw new Error(authError.message);
+        }
+
+        // 2. バックエンドのDBに同期
+        // Supabaseは成功しているので、バックエンドの同期は失敗しても続行するがログは出す
+        try {
+            const response = await fetch(`${API_BASE_URL}/register`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ 
+                    nickname, 
+                    email, 
+                    password // バックエンド側でもパスワード認証ができるように保存
+                }),
+            });
+            
+            if (!response.ok) {
+                const errorText = await response.text();
+                console.warn('Backend sync failed:', errorText);
+            }
+        } catch (err) {
+            console.error('Backend sync connection error:', err);
+        }
+
+        return authData;
+    },
+
     // ログイン
     async login(email, password) {
+        // 1. Supabase Authでログイン
+        const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+        });
+
+        if (authError) {
+            throw new Error(authError.message);
+        }
+
+        // 2. セッションがない場合はメール確認待ち
+        if (!authData.session) {
+            return { email_verification_required: true };
+        }
+
+        // 3. バックエンドからユーザー情報を取得
+        // 既存のログインエンドポイントを使用して、ローカルのJWTも取得する
         const response = await fetch(`${API_BASE_URL}/login`, {
             method: 'POST',
             headers: {
@@ -37,8 +98,44 @@ export const authService = {
         return data;
     },
 
+    // 現在のユーザーを取得（セッション復元用）
+    async getCurrentUser() {
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+            this.logout();
+            return null;
+        }
+
+        // localStorageにデータがあればそれを返す
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+            return {
+                id: parseInt(userId),
+                email: localStorage.getItem('userEmail'),
+                nickname: localStorage.getItem('userNickname'),
+                iconUrl: localStorage.getItem('userIcon'),
+                token: localStorage.getItem('authToken')
+            };
+        }
+
+        // なければバックエンドから取得
+        try {
+            const email = session.user.email;
+            const response = await fetch(`${API_BASE_URL}/sync?email=${encodeURIComponent(email)}`);
+            if (!response.ok) return null;
+
+            const data = await response.json();
+            // 同期のために一応ログインしなおすか、/syncがトークン返せればいいが、
+            // 面倒なのでとりあえずgetUserInfo的に使う
+            return data;
+        } catch (e) {
+            return null;
+        }
+    },
+
     // ログアウト
-    logout() {
+    async logout() {
+        await supabase.auth.signOut();
         localStorage.removeItem('authToken');
         localStorage.removeItem('userEmail');
         localStorage.removeItem('userNickname');
