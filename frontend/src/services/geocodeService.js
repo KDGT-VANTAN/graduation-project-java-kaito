@@ -1,9 +1,13 @@
 // 逆ジオコーディング: 緯度経度から住所を取得
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
+  ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations` 
+  : '/api/user/locations';
+
 export const geocodeService = {
     async reverseGeocode(lat, lon) {
         try {
             // バックエンドのプロキシエンドポイントを使用する
-            const response = await fetch(`/api/user/locations/reverse?lat=${lat}&lon=${lon}`);
+            const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`);
 
             if (!response.ok) {
                 throw new Error(`Geocoding failed with status ${response.status}`);
@@ -20,7 +24,7 @@ export const geocodeService = {
     // 都道府県のみを取得
     async getPrefecture(lat, lon) {
         try {
-            const response = await fetch(`/api/user/locations/reverse?lat=${lat}&lon=${lon}`);
+            const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`);
 
             if (!response.ok) {
                 // バックエンドが失敗した場合は外部への直接フェッチを試みる（フォールバック）

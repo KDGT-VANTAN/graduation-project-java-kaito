@@ -53,8 +53,10 @@ public class UserLocationController {
                     log.info("Reverse geocode result: displayName={}, formalAddress={}", 
                         result.getDisplayName(), result.getFormalAddress());
                     location.setFormalAddress(result.getFormalAddress());
-                    // nameが未設定の場合はdisplayNameを設定
-                    if (location.getName() == null || location.getName().trim().isEmpty()) {
+                    // nameが未設定か、座標形式の場合はdisplayNameを設定
+                    if (location.getName() == null || 
+                        location.getName().trim().isEmpty() || 
+                        location.getName().matches("^-?\\d+\\.\\d+,.*")) {
                         location.setName(result.getDisplayName());
                     }
                 } else {

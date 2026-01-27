@@ -208,10 +208,15 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                 nextLoc = { lat: initialLat, lon: initialLon, name: '現在地', id: 'gps' };
             } else if (role === 'home') {
                 if (primaryLocation) {
+                    // 名前が座標形式の場合は、formalAddressから短縮名を作成
+                    let displayName = primaryLocation.name;
+                    if (/^-?\d+\.\d+,/.test(displayName) && primaryLocation.formalAddress) {
+                        displayName = cleanAddress(primaryLocation.formalAddress);
+                    }
                     nextLoc = {
                         lat: primaryLocation.latitude,
                         lon: primaryLocation.longitude,
-                        name: primaryLocation.name,
+                        name: displayName,
                         formalAddress: primaryLocation.formalAddress,
                         id: primaryLocation.id
                     };
@@ -219,10 +224,14 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
             } else if (role === 'fav') {
                 if (favoriteLocations.length > 0) {
                     const fav = favoriteLocations[favIndex % favoriteLocations.length];
+                    let displayName = fav.name;
+                    if (/^-?\d+\.\d+,/.test(displayName) && fav.formalAddress) {
+                        displayName = cleanAddress(fav.formalAddress);
+                    }
                     nextLoc = {
                         lat: fav.latitude,
                         lon: fav.longitude,
-                        name: fav.name,
+                        name: displayName,
                         formalAddress: fav.formalAddress,
                         id: fav.id
                     };

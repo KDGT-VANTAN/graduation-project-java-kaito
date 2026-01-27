@@ -28,7 +28,7 @@ export const locationService = {
     // 緯度経度で直接地点を登録（マップから選択した場合）
     addLocationByCoordinates: async (lat, lon, name, isPrimary = false) => {
         const requestData = { 
-            name: name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
+            name: name,
             latitude: lat,
             longitude: lon,
             isPrimary 

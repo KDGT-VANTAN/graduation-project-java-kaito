@@ -6,6 +6,10 @@ import 'leaflet/dist/leaflet.css';
 import './LocationMapPicker.css';
 import axios from 'axios';
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
+    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations` 
+    : '/api/user/locations';
+
 // Leafletのデフォルトアイコンを修正
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -87,7 +91,7 @@ const LocationMapPicker = ({ onLocationSelect, onClose }) => {
         const fetchAddress = async () => {
             setLoading(true);
             try {
-                const response = await axios.get('/api/user/locations/reverse', {
+                const response = await axios.get(`${API_BASE_URL}/reverse`, {
                     params: {
                         lat: position.lat,
                         lon: position.lng
@@ -98,7 +102,7 @@ const LocationMapPicker = ({ onLocationSelect, onClose }) => {
                 }
             } catch (error) {
                 console.error('逆ジオコーディングエラー:', error);
-                setAddress(`${position.lat.toFixed(4)}, ${position.lng.toFixed(4)}`);
+                setAddress(null);
             } finally {
                 setLoading(false);
             }
@@ -112,7 +116,7 @@ const LocationMapPicker = ({ onLocationSelect, onClose }) => {
             onLocationSelect({
                 lat: position.lat,
                 lon: position.lng,
-                address: address || `${position.lat.toFixed(4)}, ${position.lng.toFixed(4)}`
+                address: address // coordinates-like string instead of null if it failed
             });
         }
     };

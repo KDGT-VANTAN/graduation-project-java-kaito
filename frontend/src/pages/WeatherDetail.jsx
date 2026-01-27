@@ -15,7 +15,9 @@ function WeatherDetail() {
   const [weather, setWeather] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [address, setAddress] = useState(locationName || '読み込み中...')
+  const [address, setAddress] = useState(
+    locationName && !/^-?\d+/.test(locationName) ? locationName : '住所を取得中...'
+  )
   const [selectedDateIndex, setSelectedDateIndex] = useState(0)
   const [clothingRecommendation, setClothingRecommendation] = useState(null)
   const [clothingLoading, setClothingLoading] = useState(false)
@@ -414,7 +416,10 @@ function WeatherDetail() {
           <div className="location-info">
             <div className="location-name-container">
               {getRoleLabel(role) && <span className="location-label">{getRoleLabel(role)}</span>}
-              <h1>{address || '天気詳細'}{locationName && role !== 'gps' && ` (${locationName})`}</h1>
+              <h1>
+                {address || '天気詳細'}
+                {locationName && role !== 'gps' && address !== locationName && !/^-?\d+/.test(locationName) && ` (${locationName})`}
+              </h1>
             </div>
             <p className="coordinates">緯度: {lat?.toFixed(4)}, 経度: {lon?.toFixed(4)}</p>
           </div>
