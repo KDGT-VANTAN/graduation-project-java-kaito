@@ -294,15 +294,18 @@
 
 .illustration-box {
   width: 100%;
-  height: 300px;
+  height: 280px;
   background: white;
   border-radius: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 40px;
   margin-bottom: 24px;
   position: relative;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  padding: 40px;
+  box-sizing: border-box;
 }
 
 .situation-text {
@@ -346,57 +349,61 @@
 
 .hand-phone-illustration {
   position: relative;
-  width: 200px;
-  height: 300px;
+  width: 130px;
+  height: 230px;
+  margin: 0 auto;
 }
 
 .phone-outline {
-  width: 150px;
-  height: 250px;
+  width: 100%;
+  height: 100%;
   background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
-  border-radius: 20px;
-  padding: 10px;
+  border-radius: 24px;
+  padding: 8px;
   position: relative;
   z-index: 2;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+  box-sizing: border-box;
 }
 
 .phone-outline::after {
   content: '';
   position: absolute;
-  inset: 10px;
+  inset: 8px;
   background: white;
-  border-radius: 15px;
+  border-radius: 18px;
 }
 
 .outfit-grid-illustration {
   position: absolute;
-  inset: 20px;
+  inset: 12px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
   z-index: 3;
 }
 
 .grid-item {
   background: #F8F9FA;
-  border-radius: 8px;
+  border-radius: 6px;
   aspect-ratio: 1;
+  border: 1px solid #eee;
 }
 
 .floating-outfits {
   position: absolute;
-  top: -40px;
-  right: -40px;
-  z-index: 1;
+  top: -10px;
+  right: -20px;
+  z-index: 4;
 }
 
 .floating-outfit {
-  width: 60px;
-  height: 60px;
+  width: 35px;
+  height: 35px;
   background: white;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  margin-bottom: 8px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  margin-bottom: 6px;
   border: 2px solid #FF6B9D;
 }
 
@@ -482,27 +489,28 @@
 }
 
 .suggested-outfit {
-  width: 100px;
-  height: 120px;
+  width: 70px;
+  height: 90px;
   background: white;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 3px solid #FF6B9D;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 }
 
 .messy-closet,
 .organized-closet {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  width: 200px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  width: auto;
 }
 
 .closet-item {
-  width: 60px;
-  height: 60px;
+  width: 45px;
+  height: 45px;
   background: #F8F9FA;
-  border-radius: 8px;
+  border-radius: 6px;
+  border: 1px solid #eee;
 }
 
 .closet-item.neat {
@@ -511,7 +519,7 @@
 
 .location-illustration {
   position: absolute;
-  top: 30px;
+  top: 35px;
   left: 50%;
   transform: translateX(-50%);
   font-size: 30px;
@@ -520,20 +528,22 @@
 
 .community-outfits {
   position: absolute;
-  bottom: 30px;
+  bottom: 35px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 8px;
+  gap: 4px;
   z-index: 3;
+  width: auto;
+  justify-content: center;
 }
 
 .community-outfit {
-  width: 50px;
-  height: 60px;
+  width: 25px;
+  height: 35px;
   background: white;
-  border-radius: 8px;
-  border: 2px solid #FF6B9D;
+  border-radius: 4px;
+  border: 1px solid #FF6B9D;
 }
 
 /* 機能セクション */
@@ -1064,7 +1074,8 @@
   }
   
   .illustration-box {
-    height: 200px;
+    height: 260px;
+    padding: 20px;
   }
   
   .phone-illustration {
