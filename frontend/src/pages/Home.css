@@ -437,6 +437,20 @@
 
 /* レスポンシブデザイン */
 @media (max-width: 992px) {
+  .fab-container {
+    bottom: 24px;
+    right: 24px;
+  }
+
+  .fab-hint {
+    font-size: 13px;
+    padding: 10px 16px;
+    margin-bottom: 12px;
+    max-width: 200px;
+    white-space: normal;
+    text-align: center;
+  }
+}
   .posts-grid {
     grid-template-columns: 1fr;
   }
