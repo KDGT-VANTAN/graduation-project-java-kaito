@@ -400,6 +400,36 @@ function WeatherDetail() {
     return mostFrequentWx
   }
 
+  // 住所から日本と郵便番号を削除し、順番を逆にして「都道府県、市区町村、町名」の形式に整形
+  const formatLocationName = (addr, name) => {
+    // 括弧内にある情報（locationName）が有効ならそれを優先（ただし座標形式でない場合）
+    if (name && !/^-?\d+/.test(name)) {
+      return name;
+    }
+
+    if (!addr) return '天気詳細';
+    
+    // 逆ジオコーディングされた住所を整形
+    const cleaned = addr
+      .replace(/,?\s*日本\s*/g, '')
+      .replace(/,?\s*\d{3}-\d{4}\s*/g, '')
+      .replace(/,\s*,/g, ',')
+      .replace(/^,\s*/, '')
+      .replace(/,\s*$/, '')
+      .trim();
+    
+    const parts = cleaned.split(',').map(p => p.trim()).filter(p => p);
+    // Nominatimは詳細->広域の順なので逆順にする
+    const reversed = parts.reverse();
+    
+    // 最初・2番目・最後の要素（都道府県・市区町村・町名など）を抽出
+    if (reversed.length <= 3) {
+      return reversed.join(', ');
+    } else {
+      return [reversed[0], reversed[1], reversed[reversed.length - 1]].join(', ');
+    }
+  };
+
   const displayWeather = getMostFrequentWeather()
 
   return (
@@ -416,10 +446,7 @@ function WeatherDetail() {
           <div className="location-info">
             <div className="location-name-container">
               {getRoleLabel(role) && <span className="location-label">{getRoleLabel(role)}</span>}
-              <h1>
-                {address || '天気詳細'}
-                {locationName && role !== 'gps' && address !== locationName && !/^-?\d+/.test(locationName) && ` (${locationName})`}
-              </h1>
+              <h1>{formatLocationName(address, locationName)}</h1>
             </div>
             <p className="coordinates">緯度: {lat?.toFixed(4)}, 経度: {lon?.toFixed(4)}</p>
           </div>
