@@ -1,10 +1,16 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { authService } from '../services/authService'
 import './SideMenu.css'
 
 function SideMenu() {
   const [isOpen, setIsOpen] = useState(false)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
   const navigate = useNavigate()
+
+  useEffect(() => {
+    setIsLoggedIn(authService.isAuthenticated())
+  }, [isOpen])
 
   useEffect(() => {
     const handleClick = (e) => {
@@ -22,6 +28,9 @@ function SideMenu() {
     const target = document.getElementById(targetId)
     if (target) {
       target.scrollIntoView({ behavior: 'smooth' })
+      setIsOpen(false)
+    } else {
+      navigate(`/home#${targetId}`)
       setIsOpen(false)
     }
   }
@@ -51,46 +60,75 @@ function SideMenu() {
         <div className="side-menu-content">
           <p className="section-kicker">Weather × Outfit</p>
           <div className="side-links">
-            <Link to="/home#post-section" className="side-link" onClick={() => setIsOpen(false)}>
-              今日のコーデを投稿
+            <Link to="/home" className="side-link" onClick={() => setIsOpen(false)}>
+              <span className="side-link-icon">🏠</span>
+              ホーム / タイムライン
             </Link>
             <Link to="/home#search-section" className="side-link" onClick={() => setIsOpen(false)}>
-              天気・予定で探す
+              <span className="side-link-icon">🔍</span>
+              コーデを検索する
             </Link>
             <Link to="/closet" className="side-link" onClick={() => setIsOpen(false)}>
+              <span className="side-link-icon">🧥</span>
               マイクローゼット
             </Link>
+            <Link to="/account" className="side-link" onClick={() => setIsOpen(false)}>
+              <span className="side-link-icon">👤</span>
+              マイページ
+            </Link>
           </div>
+
           <div className="side-block">
-            <h4>天気別おすすめ</h4>
+            <h4>気温別の服装目安</h4>
             <ul className="side-list">
-              <li>晴れ：日焼け対策＋軽めトップス</li>
-              <li>雨：レインシューズ＋撥水アウター</li>
-              <li>風：ウインドブレーカー</li>
-              <li>寒：ダウン/ヒートインナー</li>
+              <li>25℃以上：半袖・ノースリーブ</li>
+              <li>20℃〜25℃：シャツ・長袖Tシャツ</li>
+              <li>15℃〜20℃：カーディガン・パーカー</li>
+              <li>10℃〜15℃：トレンチコート・ジャケット</li>
+              <li>10℃以下：冬物コート・ダウン</li>
             </ul>
           </div>
+
           <div className="side-block">
-            <h4>今すぐ使える機能</h4>
+            <h4>アプリの機能</h4>
             <ul className="side-list">
-              <li>現在地の天気と服装指数</li>
-              <li>予定タグでフィルター</li>
-              <li>地域別のリアルコーデ</li>
+              <li>📍 現在地のリアルタイム服装提案</li>
+              <li>👕 持っている服でコーディネート作成</li>
+              <li>👫 みんなのリアルな着こなしをチェック</li>
+              <li>🔖 予定に合わせたスタイル検索</li>
             </ul>
           </div>
+
           <div className="side-cta">
-            <button 
-              className="btn-primary-large full" 
-              onClick={(e) => handleNavClick(e, 'post-section')}
-            >
-              投稿する
-            </button>
-            <button 
-              className="btn-secondary-large full ghost" 
-              onClick={(e) => handleNavClick(e, 'search-section')}
-            >
-              検索する
-            </button>
+            {isLoggedIn ? (
+              <>
+                <button 
+                  className="btn-primary-large full" 
+                  onClick={(e) => handleNavClick(e, 'post-section')}
+                >
+                  投稿を作成する
+                </button>
+                <button 
+                  className="btn-secondary-large full logout-btn" 
+                  onClick={() => {
+                    authService.logout();
+                    window.location.href = '/';
+                  }}
+                >
+                  ログアウト
+                </button>
+              </>
+            ) : (
+              <button 
+                className="btn-primary-large full" 
+                onClick={() => {
+                  setIsOpen(false);
+                  navigate('/');
+                }}
+              >
+                ログイン / 新規登録
+              </button>
+            )}
           </div>
         </div>
       </aside>
