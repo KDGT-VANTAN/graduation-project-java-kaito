@@ -9,14 +9,31 @@ export const geocodeService = {
             // バックエンドのプロキシエンドポイントを使用する
             const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`);
 
-            if (!response.ok) {
-                throw new Error(`Geocoding failed with status ${response.status}`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.displayName) return data.displayName;
             }
-
-            const data = await response.json();
-            return data.displayName || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            
+            // バックエンドが失敗した場合は外部への直接フェッチを試みる（フォールバック）
+            console.warn('Backend reverse geocode failed, trying external');
+            return await this.getExternalAddress(lat, lon);
         } catch (err) {
-            console.error('Reverse geocoding error:', err);
+            console.warn('Reverse geocoding error, trying external:', err);
+            return await this.getExternalAddress(lat, lon);
+        }
+    },
+
+    // 外部APIへの直接フォールバック（詳細住所用）
+    async getExternalAddress(lat, lon) {
+        try {
+            const response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lon}&accept-language=ja`,
+                { headers: { 'User-Agent': 'WeatherApp/1.0' } }
+            );
+            if (!response.ok) return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+            const data = await response.json();
+            return data.display_name || `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+        } catch (e) {
             return `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
         }
     },

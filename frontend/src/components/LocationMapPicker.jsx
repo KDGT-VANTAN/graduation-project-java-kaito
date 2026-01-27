@@ -4,11 +4,7 @@ import { MapContainer, TileLayer, Marker, useMapEvents, useMap } from 'react-lea
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import './LocationMapPicker.css';
-import axios from 'axios';
-
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
-    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations` 
-    : '/api/user/locations';
+import { geocodeService } from '../services/geocodeService';
 
 // Leafletのデフォルトアイコンを修正
 delete L.Icon.Default.prototype._getIconUrl;
@@ -86,20 +82,13 @@ const LocationMapPicker = ({ onLocationSelect, onClose }) => {
 
     // 位置が決まったら住所を取得
     useEffect(() => {
-        if (!position) return;
+        if (!position || !position.lat || !position.lng) return;
 
         const fetchAddress = async () => {
             setLoading(true);
             try {
-                const response = await axios.get(`${API_BASE_URL}/reverse`, {
-                    params: {
-                        lat: position.lat,
-                        lon: position.lng
-                    }
-                });
-                if (response.data && response.data.displayName) {
-                    setAddress(response.data.displayName);
-                }
+                const addr = await geocodeService.reverseGeocode(position.lat, position.lng);
+                setAddress(addr);
             } catch (error) {
                 console.error('逆ジオコーディングエラー:', error);
                 setAddress(null);
@@ -109,7 +98,7 @@ const LocationMapPicker = ({ onLocationSelect, onClose }) => {
         };
 
         fetchAddress();
-    }, [position]);
+    }, [position.lat, position.lng]);
 
     const handleConfirm = () => {
         if (position) {
@@ -150,11 +139,12 @@ const modalContent = (
                     <div className="map-picker-info">
                         <p>
                             {loading ? (
-                                '住所を取得中...'
-                            ) : address ? (
-                                <>住所: {address}</>
+                                <span className="loading-text">住所を取得中...</span>
                             ) : (
-                                <>選択した位置: {position.lat.toFixed(6)}, {position.lng.toFixed(6)}</>
+                                <>
+                                    <span className="location-label">📍 選択中の地点:</span>
+                                    <span className="location-address">{address || `${position.lat.toFixed(6)}, ${position.lng.toFixed(6)}`}</span>
+                                </>
                             )}
                         </p>
                     </div>

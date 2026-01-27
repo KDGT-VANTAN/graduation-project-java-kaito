@@ -102,6 +102,32 @@
 
 .map-picker-info p {
     margin: 0;
+    color: #333;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.location-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.location-address {
+    color: #2c3e50;
+    word-break: break-all;
+}
+
+.loading-text {
+    color: #ff6b6b;
+    font-style: italic;
+}
+}
+
+.map-picker-info p {
+    margin: 0;
     font-size: 0.9rem;
     color: #666;
 }
