@@ -12,6 +12,7 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background: #F8F9FA;
   min-height: 100vh;
+  min-height: 100dvh;
   color: #2C3E50;
 }
 

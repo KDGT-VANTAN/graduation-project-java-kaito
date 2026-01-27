@@ -1,6 +1,7 @@
 /* Account.css */
 .account-page {
     min-height: 100vh;
+    min-height: 100dvh;
     background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(78, 205, 196, 0.05) 100%);
 }
 

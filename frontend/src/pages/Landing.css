@@ -1121,13 +1121,19 @@
   }
   
   .illustration-box {
-    height: 240px;
-    padding: 16px;
+    height: auto;
+    min-height: 200px;
+    padding: 20px;
   }
-  
+
   .phone-illustration {
     width: 140px;
     height: 280px;
+  }
+
+  .outfit-cards-illustration {
+    right: -30px;
+    scale: 0.8;
   }
 
   .how-it-works-illustration {

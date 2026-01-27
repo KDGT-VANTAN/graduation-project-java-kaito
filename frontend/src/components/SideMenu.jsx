@@ -10,6 +10,17 @@ function SideMenu() {
 
   useEffect(() => {
     setIsLoggedIn(authService.isAuthenticated())
+    
+    // サイドバーが開いている間は背景スクロールを禁止
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    
+    return () => {
+      document.body.style.overflow = '';
+    }
   }, [isOpen])
 
   useEffect(() => {

@@ -209,11 +209,14 @@
 .side-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.3s ease, visibility 0.3s ease;
   z-index: 250;
+  cursor: pointer;
 }
 
 .side-overlay.active {
@@ -221,9 +224,11 @@
   visibility: visible;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .side-menu {
-    width: 280px;
+    width: 260px;
+    left: -260px;
+    padding: 20px;
   }
 }
 

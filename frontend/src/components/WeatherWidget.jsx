@@ -585,7 +585,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
             
             <div className="weather-header-standalone">
                 <div className="location-info-main">
-                    <span className="card-name">
+                    <span className="card-name" title={selectedLocation?.formalAddress || selectedLocation?.name}>
                         {cleanAddress(selectedLocation?.formalAddress || selectedLocation?.name) || (role === 'home' ? '自宅' : role === 'gps' ? '現在地' : '登録地点')}
                     </span>
                     {selectedLocation?.lat && (
@@ -601,14 +601,21 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                         </a>
                     )}
                 </div>
-                {role === 'fav' && favoriteLocations.length > 1 && (
-                    <button className="fav-cycle-btn-inline" onClick={(e) => {e.stopPropagation(); handleNextFavorite(e);}}>
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                            <path d="M9 18l6-6-6-6" />
-                        </svg>
-                    </button>
-                )}
-                {role === 'fav' && <button className="manage-mini-btn" onClick={(e) => {e.stopPropagation(); setShowManager(!showManager);}}>⚙️</button>}
+                
+                <div className="header-actions-inline">
+                    {role === 'fav' && favoriteLocations.length > 1 && (
+                        <button className="fav-cycle-btn-inline" onClick={(e) => {e.stopPropagation(); handleNextFavorite(e);}} title="次の地点へ">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                <path d="M9 18l6-6-6-6" />
+                            </svg>
+                        </button>
+                    )}
+                    {role === 'fav' && (
+                        <button className="manage-mini-btn" onClick={(e) => {e.stopPropagation(); setShowManager(!showManager);}} title="地点設定">
+                            ⚙️
+                        </button>
+                    )}
+                </div>
             </div>
 
             {/* 地点管理オーバーレイ */}

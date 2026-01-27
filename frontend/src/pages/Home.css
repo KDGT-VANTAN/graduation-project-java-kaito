@@ -436,7 +436,7 @@
 }
 
 /* レスポンシブデザイン */
-@media (max-width: 768px) {
+@media (max-width: 992px) {
   .posts-grid {
     grid-template-columns: 1fr;
   }

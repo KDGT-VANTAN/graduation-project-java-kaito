@@ -1,5 +1,6 @@
 .closet-page {
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: #fceef3;
   /* Soft pink background */
   font-family: 'Helvetica Neue', Arial, sans-serif;
