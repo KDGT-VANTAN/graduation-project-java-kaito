@@ -13,6 +13,12 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  overflow-y: auto;
+  scrollbar-width: none; /* Firefox */
+}
+
+.side-menu::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
 }
 
 .side-menu.active {
@@ -44,6 +50,7 @@
   flex-direction: column;
   gap: 16px;
   flex: 1;
+  padding-bottom: 60px; /* 下部に十分な余白を確保してスクロール可能に */
 }
 
 .section-kicker {

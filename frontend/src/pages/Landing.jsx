@@ -227,38 +227,38 @@ function Landing() {
           <div className="features-grid">
             <div className="feature-card">
               <div className="feature-icon-illustration">
-                <div className="icon-weather">☀️🌧️⛅</div>
+                <div className="icon-weather">📍🏠🌟</div>
               </div>
-              <h3 className="feature-title">コーデ予報</h3>
+              <h3 className="feature-title">マルチ地点の天気</h3>
               <p className="feature-description">
-                地域ごとの天気・気温に合ったコーデを毎日お届け
+                現在地・自宅・お気に入り地点の天気を一目で。服装指数も即座にチェック。
               </p>
             </div>
             <div className="feature-card">
               <div className="feature-icon-illustration">
-                <div className="icon-outfit">👗👔</div>
+                <div className="icon-outfit">🧥👖✨</div>
               </div>
-              <h3 className="feature-title">コーデ投稿・共有</h3>
+              <h3 className="feature-title">マイクローゼット提案</h3>
               <p className="feature-description">
-                今日のコーデを投稿して、同じ地域・同じ予定の人のコーデを参考にできます
+                あなたの持っている服の中から、今の気温に最適な組み合わせをAIが自動提案。
               </p>
             </div>
             <div className="feature-card">
               <div className="feature-icon-illustration">
-                <div className="icon-search">🔍</div>
+                <div className="icon-search">📸👗</div>
               </div>
-              <h3 className="feature-title">予定別検索</h3>
+              <h3 className="feature-title">リアルコーデ共有</h3>
               <p className="feature-description">
-                デート、運動、通学/通勤など、予定に合わせたコーデを簡単に検索できます
+                同じ地域の人が今日何を着ているかを確認。1日1回の投稿でスタイリングをシェア。
               </p>
             </div>
             <div className="feature-card">
               <div className="feature-icon-illustration">
-                <div className="icon-community">👥</div>
+                <div className="icon-community">🔖🔍</div>
               </div>
-              <h3 className="feature-title">コミュニティ</h3>
+              <h3 className="feature-title">シーン別検索</h3>
               <p className="feature-description">
-                同じ地域のユーザーとコーデを共有し、ファッションのアイデアを交換できます
+                デートやオフィス、アウトドアなど、その日の予定に合わせた着こなしを簡単検索。
               </p>
             </div>
           </div>
@@ -282,37 +282,24 @@ function Landing() {
                 <div className="scattered-item item-5"></div>
               </div>
               <div className="registration-icons">
-                <div className="reg-icon">📱</div>
-                <div className="reg-icon">📷</div>
-                <div className="reg-icon">🔍</div>
-                <div className="reg-icon">📝</div>
-                <div className="reg-icon">💾</div>
-              </div>
-              <div className="hand-phone-center">
-                <div className="phone-outline-large"></div>
-                <div className="app-screen-illustration">
-                  <div className="app-grid">
-                    <div className="app-grid-item"></div>
-                    <div className="app-grid-item"></div>
-                    <div className="app-grid-item"></div>
-                    <div className="app-grid-item"></div>
-                    <div className="app-grid-item"></div>
-                    <div className="app-grid-item"></div>
-                  </div>
-                </div>
+                <div className="reg-icon">📸</div>
+                <div className="reg-icon">🧥</div>
+                <div className="reg-icon">📍</div>
+                <div className="reg-icon">☀️</div>
+                <div className="reg-icon">👫</div>
               </div>
             </div>
             <div className="how-it-works-text">
-              <h3 className="how-it-works-title">持っている服を簡単登録</h3>
+              <h3 className="how-it-works-title">毎朝の服選びをスマートに</h3>
               <p className="how-it-works-description">
-                5つの登録方法から手持ちのアイテムを登録
+                DayFitはあなたのワードローブと天気を繋ぎます
               </p>
               <ul className="how-it-works-list">
-                <li>「ECの購入履歴から取り込む」</li>
-                <li>「Webから探す」</li>
-                <li>「似ているアイテムを選ぶ」</li>
-                <li>「写真を撮る」</li>
-                <li>「カメラロールから選ぶ」</li>
+                <li>持っている服を「マイクローゼット」に登録</li>
+                <li>その日の気温に適したコーデの提案を受ける</li>
+                <li>「今日のコーデ」を1タップで手軽に投稿</li>
+                <li>同じ地域のユーザーの着こなしを参考にする</li>
+                <li>予定（シーン）に合わせて最適な服を探す</li>
               </ul>
             </div>
           </div>
