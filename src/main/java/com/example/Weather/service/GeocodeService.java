@@ -3,6 +3,7 @@ package com.example.Weather.service;
 import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
@@ -12,30 +13,34 @@ import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.List;
 import java.util.ArrayList;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("null")
 public class GeocodeService {
 
     private final RestTemplate restTemplate;
     private static final String NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
     private static final String NOMINATIM_REVERSE_URL = "https://nominatim.openstreetmap.org/reverse";
 
-    @Data
-    public static class GeocodeResult {
-        private Double lat;
-        private Double lon;
-        private String displayName;
-        private String formalAddress;
-    }
+    // 簡易的なキャッシュ (メモリ上)
+    private final Map<String, GeocodeResult> geocodeCache = new ConcurrentHashMap<>();
+    private final Map<String, GeocodeResult> reverseCache = new ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
     public GeocodeResult geocode(String address) {
         if (address == null || address.trim().isEmpty())
             return null;
+            
+        // キャッシュチェック
+        if (geocodeCache.containsKey(address)) {
+            log.info("Geocode cache hit for: {}", address);
+            return geocodeCache.get(address);
+        }
 
         try {
             // 日本の地点を優先的に見つけるために ", Japan" を付与
@@ -106,6 +111,10 @@ public class GeocodeService {
                     }
                     geocodeResult.setDisplayName(displayName);
                     log.info("Geocode result: displayName={}, formalAddress={}", displayName, fullDisplayName);
+                    
+                    // キャッシュに保存
+                    geocodeCache.put(address, geocodeResult);
+                    
                     return geocodeResult;
                 }
             }
@@ -200,6 +209,13 @@ public class GeocodeService {
             return null;
         }
 
+        // キャッシュキーを作成 (小数点以下4位までで丸める)
+        String cacheKey = String.format("%.4f,%.4f", lat, lon);
+        if (reverseCache.containsKey(cacheKey)) {
+            log.info("Reverse geocode cache hit for: {}", cacheKey);
+            return reverseCache.get(cacheKey);
+        }
+
         try {
             HttpHeaders headers = new HttpHeaders();
             headers.set("User-Agent", "WeatherApp/1.0");
@@ -217,13 +233,13 @@ public class GeocodeService {
 
             log.info("Reverse geocoding for: lat={}, lon={} -> URI: {}", lat, lon, uri);
 
-                ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
+            ResponseEntity<Map<String, Object>> response = restTemplate.exchange(
                     uri,
                     HttpMethod.GET,
                     entity,
-                    (Class<Map<String, Object>>) (Class<?>) Map.class);
+                    new ParameterizedTypeReference<Map<String, Object>>() {});
 
-                Map<String, Object> result = response.getBody();
+            Map<String, Object> result = response.getBody();
             if (result != null) {
                 GeocodeResult geocodeResult = new GeocodeResult();
                 geocodeResult.setLat(lat);
@@ -239,11 +255,23 @@ public class GeocodeService {
                 geocodeResult.setDisplayName(displayName);
                 
                 log.info("Reverse geocode result: displayName={}, formalAddress={}", displayName, fullDisplayName);
+                
+                // キャッシュに保存
+                reverseCache.put(cacheKey, geocodeResult);
+                
                 return geocodeResult;
             }
         } catch (Exception e) {
             log.error("Reverse geocoding failed for lat={}, lon={}", lat, lon, e);
         }
         return null;
+    }
+
+    @Data
+    public static class GeocodeResult {
+        private double lat;
+        private double lon;
+        private String displayName;
+        private String formalAddress;
     }
 }

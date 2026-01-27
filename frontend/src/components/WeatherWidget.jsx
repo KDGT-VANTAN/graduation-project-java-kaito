@@ -7,13 +7,20 @@ import { authService } from '../services/authService';
 import LocationMapPicker from './LocationMapPicker';
 import './WeatherWidget.css';
 
-const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initialName, role = 'gps' }) => {
+const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initialName, role = 'gps', externalLocations, onLocationsChange }) => {
     const navigate = useNavigate();
     const [weather, setWeather] = useState(null);
     const [loading, setLoading] = useState(false); // 初期値はfalseにする
     const [error, setError] = useState(null);
     const [locations, setLocations] = useState([]);
     const [selectedLocation, setSelectedLocation] = useState(null);
+
+    // 外部から地点リストが提供された場合はそちらを使用
+    useEffect(() => {
+        if (externalLocations) {
+            setLocations(externalLocations);
+        }
+    }, [externalLocations]);
 
     // 地点管理モーダルの表示状態
     const [showManager, setShowManager] = useState(false);
@@ -31,7 +38,9 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     const searchTimeoutRef = useRef(null);
 
     useEffect(() => {
-        loadLocations();
+        if (!externalLocations) {
+            loadLocations();
+        }
         
         // クリーンアップ: コンポーネント削除時にタイムアウトをクリア
         return () => {
@@ -42,6 +51,10 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     }, []);
 
     const loadLocations = async () => {
+        if (onLocationsChange) {
+            onLocationsChange();
+            return;
+        }
         if (!authService.isAuthenticated()) return;
         try {
             const data = await locationService.getLocations();

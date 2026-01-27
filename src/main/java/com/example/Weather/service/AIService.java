@@ -24,6 +24,7 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings({"unchecked", "null"})
 public class AIService {
 
     private final RestTemplate restTemplate;

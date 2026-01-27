@@ -17,12 +17,26 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 @RequiredArgsConstructor
+@SuppressWarnings("null")
 public class WeatherService {
 
     private final RestTemplate restTemplate;
+    
+    // 簡易的なキャッシュ (メモリ上, 有効期限は管理しない簡易的なもの)
+    private final Map<String, CachedWeather> weatherCache = new ConcurrentHashMap<>();
+    private static final long CACHE_DURATION = 15 * 60 * 1000; // 15分
+
+    @lombok.Data
+    @lombok.AllArgsConstructor
+    private static class CachedWeather {
+        private WeatherResponse data;
+        private long timestamp;
+    }
 
     @Value("${weathernews.api.url:https://wxtech.weathernews.com/api/v1/ss1wx}")
     private String apiUrl;
@@ -31,6 +45,16 @@ public class WeatherService {
     private String apiKey;
 
     public WeatherResponse getPinpointWeather(Double lat, Double lon) {
+        if (lat == null || lon == null) return null;
+        
+        // キャッシュキー作成 (小数点以下2位までで丸める)
+        String cacheKey = String.format("%.2f,%.2f", lat, lon);
+        CachedWeather cached = weatherCache.get(cacheKey);
+        if (cached != null && (System.currentTimeMillis() - cached.getTimestamp() < CACHE_DURATION)) {
+            System.out.println("Weather cache hit for: " + cacheKey);
+            return cached.getData();
+        }
+
         try {
             if (apiUrl == null || apiKey == null) {
                 System.err.println("API configuration is missing, using mock");
@@ -55,7 +79,9 @@ public class WeatherService {
                     WeatherResponse.class);
 
             if (response != null && response.getBody() != null) {
-                return response.getBody();
+                WeatherResponse data = response.getBody();
+                weatherCache.put(cacheKey, new CachedWeather(data, System.currentTimeMillis()));
+                return data;
             }
             return createMockWeatherResponse(lat, lon);
         } catch (Exception e) {

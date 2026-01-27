@@ -7,6 +7,8 @@ import SideMenu from '../components/SideMenu'
 import CreatePostModal from '../components/CreatePostModal'
 import { postService } from '../services/postService'
 import { geocodeService } from '../services/geocodeService'
+import { locationService } from '../services/locationService'
+import { authService } from '../services/authService'
 import './Home.css'
 
 function Home() {
@@ -16,14 +18,26 @@ function Home() {
   const [currentUser, setCurrentUser] = useState(null)
   const [hasPostedToday, setHasPostedToday] = useState(false)
   const [location, setLocation] = useState({ lat: 35.6812, lon: 139.7671, name: '東京駅（デフォルト）' })
+  const [locations, setLocations] = useState([])
   const [feedType, setFeedType] = useState('all') // 'all' or 'following'
   const [showHint, setShowHint] = useState(false)
   const [searchKeyword, setSearchKeyword] = useState('')
   const [isSearching, setIsSearching] = useState(false)
   const routerLocation = useLocation()
 
+  const loadLocations = async () => {
+    if (!authService.isAuthenticated()) return;
+    try {
+      const data = await locationService.getLocations();
+      setLocations(data);
+    } catch (err) {
+      console.error('Failed to load user locations:', err);
+    }
+  };
+
   // ハッシュ（#post-section等）がある場合にスクロールする
   useEffect(() => {
+    loadLocations();
     if (routerLocation.hash) {
       const id = routerLocation.hash.replace('#', '');
       const element = document.getElementById(id);
@@ -164,9 +178,9 @@ function Home() {
         <div className="container">
           {/* 天気情報 3カラムセクション */}
           <section className="triple-weather-grid">
-            <WeatherWidget role="gps" lat={location.lat} lon={location.lon} locationName={location.name} />
-            <WeatherWidget role="home" lat={location.lat} lon={location.lon} locationName={location.name} />
-            <WeatherWidget role="fav" lat={location.lat} lon={location.lon} locationName={location.name} />
+            <WeatherWidget role="gps" lat={location.lat} lon={location.lon} locationName={location.name} externalLocations={locations} onLocationsChange={loadLocations} />
+            <WeatherWidget role="home" lat={location.lat} lon={location.lon} locationName={location.name} externalLocations={locations} onLocationsChange={loadLocations} />
+            <WeatherWidget role="fav" lat={location.lat} lon={location.lon} locationName={location.name} externalLocations={locations} onLocationsChange={loadLocations} />
           </section>
 
           {/* クローゼットクイックリンク */}

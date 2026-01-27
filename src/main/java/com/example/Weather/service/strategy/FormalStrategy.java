@@ -38,8 +38,6 @@ public class FormalStrategy implements ClothingStrategy {
 
     @Override
     public String determineTop(double apparentTemp, WeatherData weather, User user) {
-        boolean isFemale = user != null && "female".equalsIgnoreCase(user.getGender());
-
         if (apparentTemp < 0)
             return "白ワイシャツ・ボウタイブラウス（＋Vネックセーター）";
         if (apparentTemp < 5)
