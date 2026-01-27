@@ -26,7 +26,7 @@ function Landing() {
 
   return (
     <div className="landing-page">
-      <header className="header">
+      <header className="landing-header">
         <div className="container">
           <div className="header-content">
             <div className="logo">
