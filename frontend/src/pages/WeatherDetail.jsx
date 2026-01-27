@@ -402,32 +402,47 @@ function WeatherDetail() {
 
   // 住所から日本と郵便番号を削除し、順番を逆にして「都道府県、市区町村、町名」の形式に整形
   const formatLocationName = (addr, name) => {
-    // 括弧内にある情報（locationName）が有効ならそれを優先（ただし座標形式でない場合）
+    // 共通のクリーンアップ処理
+    const clean = (str) => {
+      if (!str || str === '読み込み中...' || str === '住所を取得中...') return str;
+      
+      // 全角カンマを半角に変換し、分割
+      const parts = str.replace(/、/g, ',').split(',').map(p => p.trim()).filter(p => p);
+      
+      // 不要な要素（日本、郵便番号）を除去
+      const filteredParts = parts.filter(p => {
+        if (p === '日本' || p === 'Japan') return false;
+        if (/^\d{3}-?\d{4}$/.test(p)) return false; // 郵便番号
+        return true;
+      });
+
+      if (filteredParts.length === 0) return str;
+      if (filteredParts.length === 1) return filteredParts[0];
+
+      // Nominatimは詳細->広域の順なので、日本式（広域->詳細）にするために逆順にする
+      const reversed = [...filteredParts].reverse();
+      
+      // 「都道府県、市区町村、町名」の最大3つに絞る
+      if (reversed.length <= 3) {
+        return reversed.join(', ');
+      } else {
+        // 最初（都道府県）、2番目（市区町村）、最後（最も具体的な地点名）を表示
+        return `${reversed[0]}, ${reversed[1]}, ${reversed[reversed.length - 1]}`;
+      }
+    };
+
+    // 登録名（name）が座標でない有効な名前なら、それを最優先でクリーンアップ
     if (name && !/^-?\d+/.test(name)) {
-      return name;
+      const cleanedName = clean(name);
+      if (cleanedName) return cleanedName;
     }
 
-    if (!addr) return '天気詳細';
-    
-    // 逆ジオコーディングされた住所を整形
-    const cleaned = addr
-      .replace(/,?\s*日本\s*/g, '')
-      .replace(/,?\s*\d{3}-\d{4}\s*/g, '')
-      .replace(/,\s*,/g, ',')
-      .replace(/^,\s*/, '')
-      .replace(/,\s*$/, '')
-      .trim();
-    
-    const parts = cleaned.split(',').map(p => p.trim()).filter(p => p);
-    // Nominatimは詳細->広域の順なので逆順にする
-    const reversed = parts.reverse();
-    
-    // 最初・2番目・最後の要素（都道府県・市区町村・町名など）を抽出
-    if (reversed.length <= 3) {
-      return reversed.join(', ');
-    } else {
-      return [reversed[0], reversed[1], reversed[reversed.length - 1]].join(', ');
+    // 次に住所（addr）をクリーンアップ
+    if (addr && addr !== '読み込み中...' && addr !== '住所を取得中...') {
+      return clean(addr);
     }
+
+    return name || addr || '天気詳細';
   };
 
   const displayWeather = getMostFrequentWeather()

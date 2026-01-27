@@ -380,24 +380,27 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
 
     // 住所から日本と郵便番号を削除し、順番を逆にして最初・2番目・最後の3つを表示
     const cleanAddress = (address) => {
-        if (!address) return address;
-        const cleaned = address
-            .replace(/,?\s*日本\s*/g, '')
-            .replace(/,?\s*\d{3}-\d{4}\s*/g, '')
-            .replace(/,\s*,/g, ',')
-            .replace(/^,\s*/, '')
-            .replace(/,\s*$/, '')
-            .trim();
+        if (!address || address === '現在地' || address === '自宅') return address;
         
-        // カンマで分割して逆順にする
-        const parts = cleaned.split(',').map(p => p.trim()).filter(p => p);
-        const reversed = parts.reverse();
+        // カンマまたは読点で分割
+        const parts = address.replace(/、/g, ',').split(',').map(p => p.trim()).filter(p => p);
         
-        // 3つ以下ならそのまま、4つ以上なら最初・2番目・最後を取得
+        // 不要な要素を除去
+        const filteredParts = parts.filter(p => {
+            if (p === '日本' || p === 'Japan') return false;
+            if (/^\d{3}-?\d{4}$/.test(p)) return false;
+            return true;
+        });
+
+        if (filteredParts.length <= 1) return filteredParts[0] || address;
+
+        // 逆順にする（広域 -> 詳細）
+        const reversed = [...filteredParts].reverse();
+        
         if (reversed.length <= 3) {
             return reversed.join(', ');
         } else {
-            return [reversed[0], reversed[1], reversed[reversed.length - 1]].join(', ');
+            return `${reversed[0]}, ${reversed[1]}, ${reversed[reversed.length - 1]}`;
         }
     };
 
@@ -583,7 +586,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
             <div className="weather-header-standalone">
                 <div className="location-info-main">
                     <span className="card-name">
-                        {cleanAddress(selectedLocation?.formalAddress) || selectedLocation?.name || (role === 'home' ? '自宅' : role === 'gps' ? '現在地' : '登録地点')}
+                        {cleanAddress(selectedLocation?.formalAddress || selectedLocation?.name) || (role === 'home' ? '自宅' : role === 'gps' ? '現在地' : '登録地点')}
                     </span>
                     {selectedLocation?.lat && (
                         <a
