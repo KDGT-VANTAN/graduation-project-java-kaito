@@ -98,7 +98,7 @@ const LocationMapPicker = ({ onLocationSelect, onClose }) => {
         };
 
         fetchAddress();
-    }, [position.lat, position.lng]);
+    }, [position?.lat, position?.lng]);
 
     const handleConfirm = () => {
         if (position) {
