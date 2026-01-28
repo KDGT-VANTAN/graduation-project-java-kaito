@@ -29,11 +29,8 @@ function Landing() {
       <header className="landing-header">
         <div className="container">
           <div className="header-content">
-            <div className="logo">
-              <svg width="40" height="40" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
-                <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
-              </svg>
+            <div className="logo" onClick={() => navigate('/home')} style={{ cursor: 'pointer' }}>
+              <img src="/logo.png" alt="DayFit Logo" className="logo-image" style={{ width: '40px', height: '40px', borderRadius: '10px' }} />
               <span className="logo-text">DayFit</span>
             </div>
             <nav className="header-nav">
