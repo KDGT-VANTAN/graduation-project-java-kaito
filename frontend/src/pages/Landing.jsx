@@ -47,7 +47,8 @@ function Landing() {
       </header >
 
       {/* ヒーローセクション */}
-      < section className="hero" >
+      <section className="hero">
+        <div className="hero-overlay"></div>
         <div className="container">
           <div className="hero-content">
             <h1 className="hero-title">DayFit</h1>
@@ -64,11 +65,8 @@ function Landing() {
               </button>
             </div>
           </div>
-          <div className="hero-visual">
-            <img src="/top-visual.png" alt="DayFit Top Visual" className="hero-image" />
-          </div>
         </div>
-      </section >
+      </section>
 
       {/* こんな人におすすめセクション */}
       < section className="situation" id="situation" >
