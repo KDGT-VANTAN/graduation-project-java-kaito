@@ -314,6 +314,17 @@
 }
 
 /* Mobile Adjustments */
+@media (max-width: 768px) {
+  .closet-main {
+    padding: 20px 16px;
+    padding-top: 80px;
+  }
+  
+  .add-item-form-card {
+    padding: 20px;
+  }
+}
+
 @media (max-width: 600px) {
   .closet-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -322,6 +333,7 @@
 
   .closet-main {
     padding: 20px 12px;
+    padding-top: 80px;
   }
 
   .delete-item-btn {
@@ -329,6 +341,12 @@
     /* Always show delete on touch devices */
     width: 28px;
     height: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .add-item-form-card {
+    padding: 16px;
   }
 }
 

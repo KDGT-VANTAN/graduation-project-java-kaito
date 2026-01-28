@@ -3,6 +3,8 @@
     min-height: 100vh;
     min-height: 100dvh;
     background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(78, 205, 196, 0.05) 100%);
+    overflow-x: hidden;
+    width: 100%;
 }
 
 .account-main {
@@ -14,6 +16,13 @@
     max-width: 800px;
     margin: 0 auto;
     padding: 0 24px;
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .account-container {
+        padding: 0 16px;
+    }
 }
 
 .account-header-section {
@@ -208,7 +217,7 @@
 
 .account-form-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
     gap: 20px;
 }
 
@@ -216,6 +225,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+    min-width: 0; /* Prevent grid items from pushing width */
 }
 
 .account-label {
@@ -223,9 +233,12 @@
     font-weight: 600;
     color: #334155;
     letter-spacing: 0.3px;
+    word-break: break-word;
 }
 
 .account-input {
+    width: 100%;
+    max-width: 100%;
     padding: 14px 16px;
     border: 2px solid #e2e8f0;
     border-radius: 12px;
@@ -634,6 +647,7 @@
     font-weight: 600;
     margin-left: 8px;
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 @media (max-width: 768px) {
@@ -646,7 +660,8 @@
     }
 
     .account-card {
-        padding: 24px;
+        padding: 20px;
+        border-radius: 16px;
     }
 
     .account-form-grid {
@@ -655,10 +670,37 @@
 
     .account-button-group {
         flex-direction: column;
+        gap: 10px;
     }
 
     .account-cancel-btn,
     .account-submit-btn {
         width: 100%;
+        padding: 12px 20px;
+        order: 1;
+    }
+    
+    .account-submit-btn {
+        order: 0; /* Save button on top */
+    }
+}
+
+@media (max-width: 480px) {
+    .required-badge {
+        margin-left: 0;
+        margin-top: 4px;
+        display: inline-block;
+    }
+
+    .account-card {
+        padding: 16px;
+    }
+    
+    .account-page-title {
+        font-size: 24px;
+    }
+
+    .account-info-grid {
+        grid-template-columns: 1fr;
     }
 }

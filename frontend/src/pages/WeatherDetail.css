@@ -73,7 +73,30 @@
   opacity: 0.9;
 }
 
-/* 現在の天気セクション */
+@media (max-width: 768px) {
+  .detail-container {
+    padding-top: 80px;
+    padding-bottom: 2rem;
+  }
+  
+  .current-weather-card {
+    padding: 30px 20px;
+  }
+  
+  .weather-emoji-large {
+    font-size: 80px;
+  }
+  
+  .current-temp-large {
+    font-size: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .current-weather-card {
+    padding: 20px 16px;
+  }
+}
 .current-weather-section {
   margin-bottom: 30px;
 }

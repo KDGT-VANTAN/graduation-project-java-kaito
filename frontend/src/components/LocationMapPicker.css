@@ -18,9 +18,21 @@
     width: 100%;
     max-width: 800px;
     max-height: 90vh;
+    max-height: 90dvh;
     display: flex;
     flex-direction: column;
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+    .map-picker-overlay {
+        padding: 10px;
+    }
+    
+    .map-container {
+        height: 350px;
+        min-height: 300px;
+    }
 }
 
 .map-picker-header {
