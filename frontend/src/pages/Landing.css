@@ -128,15 +128,10 @@
 .hero-catchphrase {
   font-size: 28px;
   font-weight: 800;
-  color: #FF6B9D;
+  color: #2C3E50; /* 背景に馴染みつつ主張するダークカラー */
   margin-bottom: 32px;
-  text-shadow: 
-    2px 2px 0 #fff,
-    -2px -2px 0 #fff,
-    2px -2px 0 #fff,
-    -2px 2px 0 #fff,
-    0 4px 12px rgba(0, 0, 0, 0.1); /* 白い縁取りで視認性を確保 */
-  letter-spacing: 0.05em;
+  letter-spacing: 0.1em;
+  opacity: 0.9;
 }
 
 .hero-cta-simple {
