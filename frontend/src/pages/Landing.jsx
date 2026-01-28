@@ -48,23 +48,8 @@ function Landing() {
 
       {/* ヒーローセクション */}
       <section className="hero">
-        <div className="hero-overlay"></div>
         <div className="container">
-          <div className="hero-content">
-            <h1 className="hero-title">DayFit</h1>
-            <p className="hero-subtitle">その日の天気、そして自分にfitするアプリ</p>
-            <div className="hero-cta">
-              <button className="btn-primary-large" onClick={() => setSignupModalOpen(true)}>
-                <span>無料で始める</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-              <button className="btn-secondary-large" onClick={() => setLoginModalOpen(true)}>
-                <span>ログイン</span>
-              </button>
-            </div>
-          </div>
+          {/* 画像自体に文字が含まれているため、ここでは要素を配置せず画像を全面的に見せる */}
         </div>
       </section>
 

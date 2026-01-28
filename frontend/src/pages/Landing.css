@@ -105,115 +105,21 @@
 /* ヒーローセクション */
 .hero {
   position: relative;
-  padding: 160px 0 120px;
+  width: 100%;
+  height: 56.25vw; /* 16:9 の比率を維持（画像に合わせて調整可能） */
+  max-height: 90vh;
+  min-height: 500px;
   background-image: url('/top-visual.png');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  min-height: 80vh;
   display: flex;
   align-items: center;
-}
-
-.hero-overlay {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.3)); /* 少し影を落として文字を浮き立たせる */
-  z-index: 1;
-}
-
-.hero .container {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: inherit;
-}
-
-.hero-content {
-  max-width: 800px;
-  text-align: center;
-  background: rgba(255, 255, 255, 0.15);
-  padding: 40px;
-  border-radius: 24px;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
-}
-
-.hero-title {
-  font-size: 80px;
-  font-weight: 900;
-  margin-bottom: 20px;
-  color: #FFFFFF;
-  text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-  letter-spacing: 2px;
-}
-
-.hero-subtitle {
-  font-size: 24px;
-  font-weight: 700;
-  margin-bottom: 40px;
-  color: #FFFFFF;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  line-height: 1.6;
-}
-
-.hero-cta {
-  display: flex;
-  gap: 20px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.btn-primary-large {
-  background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
-  border: none;
-  color: white;
-  padding: 18px 40px;
-  border-radius: 32px;
-  font-weight: 700;
-  font-size: 20px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transition: 0.3s ease-in-out;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-}
-
-.btn-primary-large:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-}
-
-.btn-secondary-large {
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid #FFFFFF;
-  color: #FFFFFF;
-  padding: 18px 40px;
-  border-radius: 32px;
-  font-weight: 700;
-  font-size: 20px;
-  cursor: pointer;
-  transition: 0.3s ease-in-out;
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-}
-
-.btn-secondary-large:hover {
-  background-color: #FFFFFF;
-  color: #FF6B9D;
-  transform: translateY(-4px);
+  margin-top: 80px; /* ヘッダーの高さ分 */
 }
 
 /* ヒーロービジュアルセクション削除 */
-/* .hero-visual 関連の古いスタイルは削除されます */
+/* .hero-content, .hero-overlay 等は不要になったため削除 */
 
 /* セクション共通 */
 .section-header {
