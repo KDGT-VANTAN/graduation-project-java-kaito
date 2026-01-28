@@ -242,11 +242,39 @@
     padding: 14px 16px;
     border: 2px solid #e2e8f0;
     border-radius: 12px;
-    font-size: 15px;
+    font-size: 16px; /* Increased to 16px to prevent iOS auto-zoom and improve legibility */
     color: #0f172a;
     background: #fff;
     transition: all 0.2s ease;
     font-family: inherit;
+    min-height: 52px; /* Ensure consistent height across input types (text, date, select) */
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    min-width: 0; /* Prevents input from pushing container width */
+}
+
+/* Specific adjustments for date inputs to ensure consistent height and styling */
+input[type="date"].account-input {
+    position: relative;
+    display: block;
+    line-height: inherit;
+    padding: 0 16px; /* Reduced vertical padding for date inputs as they often have internal height */
+    height: 52px;
+}
+
+/* Fix for Safari/iOS where date input value alignment and height can be inconsistent */
+input[type="date"].account-input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+}
+
+/* Fix for Safari/iOS where date input height can be inconsistent */
+input[type="date"].account-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    font-size: 18px;
 }
 
 .account-input:disabled {
@@ -261,8 +289,16 @@
     box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
 }
 
-.account-input::placeholder {
+.account-input:placeholder {
     color: #94a3b8;
+}
+
+select.account-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px;
+    padding-right: 40px;
 }
 
 .account-edit-btn {
@@ -650,6 +686,12 @@
     white-space: nowrap;
 }
 
+@media (max-width: 992px) {
+    .account-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 768px) {
     .account-main {
         padding-top: 80px;
@@ -662,10 +704,6 @@
     .account-card {
         padding: 20px;
         border-radius: 16px;
-    }
-
-    .account-form-grid {
-        grid-template-columns: 1fr;
     }
 
     .account-button-group {
