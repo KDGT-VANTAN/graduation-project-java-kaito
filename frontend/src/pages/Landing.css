@@ -106,16 +106,16 @@
 .hero {
   position: relative;
   width: 100%;
-  height: 56.25vw;
+  height: 70.85vw; /* 1441x1021 の比率 (1021/1441 * 100) */
   max-height: 90vh;
-  min-height: 600px;
+  min-height: 500px;
   background-image: url('/top-visual.png');
   background-size: cover;
-  background-position: right center; /* 画像を右寄りに調整 */
+  background-position: center; /* トリミング済みとのことなので中央平準に */
   background-repeat: no-repeat;
   display: flex;
-  align-items: flex-end; /* 下側に配置 */
-  padding-bottom: 60px;
+  align-items: flex-end;
+  padding-bottom: 50px;
   margin-top: 80px;
 }
 
