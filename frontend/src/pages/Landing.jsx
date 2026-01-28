@@ -49,7 +49,17 @@ function Landing() {
       {/* ヒーローセクション */}
       <section className="hero">
         <div className="container">
-          {/* 画像自体に文字が含まれているため、ここでは要素を配置せず画像を全面的に見せる */}
+          <div className="hero-simple-content">
+            <p className="hero-catchphrase">その日の天気、そして自分にfitするアプリ</p>
+            <div className="hero-cta-simple">
+              <button className="btn-primary-large" onClick={() => setSignupModalOpen(true)}>
+                <span>無料で始める</span>
+              </button>
+              <button className="btn-secondary-large" onClick={() => setLoginModalOpen(true)}>
+                <span>ログイン</span>
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -106,16 +106,68 @@
 .hero {
   position: relative;
   width: 100%;
-  height: 56.25vw; /* 16:9 の比率を維持（画像に合わせて調整可能） */
+  height: 56.25vw;
   max-height: 90vh;
-  min-height: 500px;
+  min-height: 600px;
   background-image: url('/top-visual.png');
   background-size: cover;
-  background-position: center;
+  background-position: right center; /* 画像を右寄りに調整 */
   background-repeat: no-repeat;
   display: flex;
-  align-items: center;
-  margin-top: 80px; /* ヘッダーの高さ分 */
+  align-items: flex-end; /* 下側に配置 */
+  padding-bottom: 60px;
+  margin-top: 80px;
+}
+
+.hero-simple-content {
+  width: 100%;
+  text-align: center;
+  z-index: 2;
+}
+
+.hero-catchphrase {
+  font-size: 28px;
+  font-weight: 800;
+  color: #FF6B9D;
+  margin-bottom: 32px;
+  text-shadow: 
+    2px 2px 0 #fff,
+    -2px -2px 0 #fff,
+    2px -2px 0 #fff,
+    -2px 2px 0 #fff,
+    0 4px 12px rgba(0, 0, 0, 0.1); /* 白い縁取りで視認性を確保 */
+  letter-spacing: 0.05em;
+}
+
+.hero-cta-simple {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+}
+
+.btn-primary-large {
+  background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+  border: none;
+  color: white;
+  padding: 16px 40px;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  box-shadow: 0 4px 15px rgba(255, 107, 157, 0.3);
+  transition: 0.3s;
+}
+
+.btn-secondary-large {
+  background: white;
+  border: 2px solid #FF6B9D;
+  color: #FF6B9D;
+  padding: 16px 40px;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s;
 }
 
 /* ヒーロービジュアルセクション削除 */
