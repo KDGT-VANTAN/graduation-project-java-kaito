@@ -121,12 +121,13 @@ function SideMenu() {
                 </button>
                 <button 
                   className="btn-secondary-large full logout-btn" 
-                  onClick={() => {
+                  onClick={async () => {
                     const confirmLogout = window.confirm('ログアウトしてもよろしいですか？');
                     if (confirmLogout) {
-                      authService.logout();
+                      await authService.logout();
+                      setIsLoggedIn(false);
                       setIsOpen(false);
-                      navigate('/');
+                      navigate('/', { replace: true });
                     }
                   }}
                 >

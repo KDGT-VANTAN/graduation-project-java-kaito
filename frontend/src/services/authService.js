@@ -137,12 +137,18 @@ export const authService = {
 
     // ログアウト
     async logout() {
-        await supabase.auth.signOut();
-        localStorage.removeItem('authToken');
-        localStorage.removeItem('userEmail');
-        localStorage.removeItem('userNickname');
-        localStorage.removeItem('userId');
-        localStorage.removeItem('userIcon');
+        try {
+            await supabase.auth.signOut();
+        } catch (err) {
+            console.error('Supabase signOut error:', err);
+        } finally {
+            localStorage.removeItem('authToken');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userNickname');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userIcon');
+            // 必要に応じて他の情報もクリア
+        }
     },
 
     // トークンを取得

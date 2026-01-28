@@ -139,12 +139,12 @@ function Header() {
               {isLoggedIn && (
                 <button
                   className="btn-icon"
-                  onClick={() => {
+                  onClick={async () => {
                     const confirmLogout = window.confirm('ログアウトしてもよろしいですか？');
                     if (confirmLogout) {
-                      authService.logout();
+                      await authService.logout();
                       setIsLoggedIn(false);
-                      navigate('/');
+                      navigate('/', { replace: true });
                     }
                   }}
                   title="ログアウト"
