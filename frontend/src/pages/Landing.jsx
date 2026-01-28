@@ -51,11 +51,7 @@ function Landing() {
         <div className="container">
           <div className="hero-content">
             <h1 className="hero-title">DayFit</h1>
-            <p className="hero-subtitle">天気に合わせたおしゃれなコーデが見つかる</p>
-            <p className="hero-description">
-              天気予報と服装投稿が一つになった、新しいファッションコミュニティ。<br />
-              毎朝のコーデ選びがもっと簡単に、もっと楽しく。
-            </p>
+            <p className="hero-subtitle">その日の天気、そして自分にfitするアプリ</p>
             <div className="hero-cta">
               <button className="btn-primary-large" onClick={() => setSignupModalOpen(true)}>
                 <span>無料で始める</span>
@@ -68,20 +64,8 @@ function Landing() {
               </button>
             </div>
           </div>
-          <div className="hero-illustration">
-            <div className="illustration-hand-phone">
-              <div className="phone-illustration">
-                <div className="phone-screen-illustration">
-                  <div className="weather-icon-illustration">☀️</div>
-                  <div className="temp-illustration">22°C</div>
-                </div>
-              </div>
-              <div className="outfit-cards-illustration">
-                <div className="outfit-card-illustration"></div>
-                <div className="outfit-card-illustration"></div>
-                <div className="outfit-card-illustration"></div>
-              </div>
-            </div>
+          <div className="hero-visual">
+            <img src="/top-visual.png" alt="DayFit Top Visual" className="hero-image" />
           </div>
         </div>
       </section >
