@@ -122,8 +122,12 @@ function SideMenu() {
                 <button 
                   className="btn-secondary-large full logout-btn" 
                   onClick={() => {
-                    authService.logout();
-                    window.location.href = '/';
+                    const confirmLogout = window.confirm('ログアウトしてもよろしいですか？');
+                    if (confirmLogout) {
+                      authService.logout();
+                      setIsOpen(false);
+                      navigate('/');
+                    }
                   }}
                 >
                   ログアウト

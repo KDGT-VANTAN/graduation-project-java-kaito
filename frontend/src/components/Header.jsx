@@ -140,9 +140,12 @@ function Header() {
                 <button
                   className="btn-icon"
                   onClick={() => {
-                    authService.logout();
-                    setIsLoggedIn(false);
-                    navigate('/');
+                    const confirmLogout = window.confirm('ログアウトしてもよろしいですか？');
+                    if (confirmLogout) {
+                      authService.logout();
+                      setIsLoggedIn(false);
+                      navigate('/');
+                    }
                   }}
                   title="ログアウト"
                 >
