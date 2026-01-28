@@ -116,6 +116,7 @@
   display: flex;
   align-items: flex-end;
   padding-bottom: 50px;
+  margin-top: 80px; /* ヘッダーのすぐ下から画像が始まるように設定 */
 }
 
 .hero-simple-content {
