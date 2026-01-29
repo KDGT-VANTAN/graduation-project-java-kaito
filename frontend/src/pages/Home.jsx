@@ -122,7 +122,6 @@ function Home() {
               lon: lon,
               name: prefecture || '現在地'
             });
-            console.log('位置情報取得成功:', prefecture || '現在地');
           } catch (error) {
             console.warn('ジオコーディングエラー:', error);
             setLocation({
@@ -134,7 +133,6 @@ function Home() {
         },
         (error) => {
           console.warn('位置情報取得エラー:', error.message)
-          console.log('デフォルト位置を使用します')
         },
         { timeout: 10000, enableHighAccuracy: false }
       )

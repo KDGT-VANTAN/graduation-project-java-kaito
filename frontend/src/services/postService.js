@@ -66,8 +66,6 @@ export const postService = {
     // 投稿を削除
     async deletePost(postId) {
         const token = getAuthToken();
-        console.log(`🗑️ DELETE /api/posts/${postId}`);
-        console.log('認証トークン:', token ? token.substring(0, 20) + '...' : '無し');
         
         try {
             const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
@@ -77,17 +75,12 @@ export const postService = {
                 },
             });
 
-            console.log('削除レスポンスステータス:', response.status);
-
             if (!response.ok) {
                 const errorData = await response.text();
-                console.error('❌ 削除エラーレスポンス:', response.status, errorData);
                 throw new Error(`HTTP ${response.status}: ${errorData || '投稿の削除に失敗しました'}`);
             }
-            
-            console.log('✅ 削除成功');
         } catch (error) {
-            console.error('❌ deletePost エラー:', error);
+            console.error('deletePost error:', error);
             throw error;
         }
     },

@@ -64,7 +64,6 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
                                 longitude: lon,
                                 locationName: prefecture,
                             }));
-                            console.log('位置情報取得成功:', prefecture);
                         } else {
                             // フォールバック: 緯度経度を使用
                             setFormData(prev => ({
@@ -73,7 +72,6 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
                                 longitude: lon,
                                 locationName: `${lat.toFixed(4)}, ${lon.toFixed(4)}`,
                             }));
-                            console.log('都道府県情報が取得できませんでした');
                         }
                     } catch (error) {
                         console.warn('位置情報処理エラー:', error);
@@ -126,10 +124,7 @@ const CreatePostModal = ({ isOpen, onClose, onPostCreated }) => {
                 imageUrl: imageFile ? null : formData.imageUrl, // ファイルがある場合はURLは無視（バックエンドで上書き）
             };
 
-            console.log('投稿データ:', postData);
-
             const newPost = await postService.createPost(postData, imageFile);
-            console.log('投稿成功:', newPost);
             onPostCreated(newPost);
             
             // フォームをリセット

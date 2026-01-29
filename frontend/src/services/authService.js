@@ -94,7 +94,6 @@ export const authService = {
             if (data.iconUrl) {
                 localStorage.setItem('userIcon', data.iconUrl);
             }
-            console.log('ログイン成功:', { token: data.token, email: data.email, id: data.id });
         }
 
         return data;

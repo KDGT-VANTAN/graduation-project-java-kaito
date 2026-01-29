@@ -99,8 +99,6 @@ function WeatherDetail() {
       }
     }
 
-    console.log('服装提案リクエストデータ:', clothingWeatherData)
-
     setClothingLoading(true)
     setClothingError(null)
 
@@ -204,13 +202,6 @@ function WeatherDetail() {
     const selectedDayData = weeklyForecast[selectedDateIndex]
     const selectedDateStr = selectedDayData?.date?.split('T')[0]
     const srfData = wxData?.srf || []
-
-    console.log('=== 服装提案取得開始 ===')
-    console.log('selectedDateIndex:', selectedDateIndex)
-    console.log('selectedDayData:', selectedDayData)
-    console.log('selectedDateStr:', selectedDateStr)
-    console.log('srfData件数:', srfData.length)
-    console.log('srfData:', srfData)
 
     if (selectedDateStr && (srfData.length > 0 || selectedDayData)) {
       fetchClothingRecommendationForDate(selectedDateStr, srfData, selectedDayData)
