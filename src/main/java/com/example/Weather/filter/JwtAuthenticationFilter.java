@@ -28,7 +28,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String uri = request.getRequestURI();
         String method = request.getMethod();
-        System.out.println("🔍 Filter Chain: incoming request " + method + " " + uri);
 
         // OPTIONS リクエスト（CORS preflight）はスキップ
         if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {

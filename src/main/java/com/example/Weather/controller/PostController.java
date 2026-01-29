@@ -92,19 +92,14 @@ public class PostController {
     public ResponseEntity<Void> deletePost(
             @PathVariable Long postId,
             HttpServletRequest httpRequest) {
-        System.out.println("===== DELETE /api/posts/" + postId + " =====");
         Long userId = (Long) httpRequest.getAttribute("userId");
-        System.out.println("userId from request: " + userId);
         
         if (userId == null) {
-            System.out.println("ERROR: userId is null");
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
 
         User user = userService.getUserByIdEntity(userId);
-        System.out.println("削除ユーザー: " + user.getEmail());
         postService.deletePost(postId, user);
-        System.out.println("✅ 投稿削除成功");
         return ResponseEntity.noContent().build();
     }
 

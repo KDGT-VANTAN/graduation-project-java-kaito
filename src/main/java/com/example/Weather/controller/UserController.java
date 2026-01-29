@@ -46,7 +46,11 @@ public class UserController {
     }
 
     @GetMapping("/sync")
-    public UserResponse syncUser(@RequestParam String email) {
+    public UserResponse syncUser(@RequestParam String email, HttpServletRequest request) {
+        String authenticatedEmail = (String) request.getAttribute("userEmail");
+        if (authenticatedEmail == null || !authenticatedEmail.equals(email)) {
+             throw new RuntimeException("不正なアクセスです");
+        }
         return userService.getUserByEmail(email);
     }
 
@@ -84,15 +88,6 @@ public class UserController {
 
     @GetMapping("/{id}")
     public UserResponse getUserById(@PathVariable Long id) {
-        System.out.println("👤 UserController: getUserById called for id=" + id);
-        try {
-            UserResponse resp = userService.getUserById(id);
-            System.out.println("👤 UserController: getUserById returning success for id=" + id);
-            return resp;
-        } catch (Exception e) {
-            System.err.println("❌ UserController: getUserById failed for id=" + id + ": " + e.getMessage());
-            e.printStackTrace();
-            throw e;
-        }
+        return userService.getUserById(id);
     }
 }

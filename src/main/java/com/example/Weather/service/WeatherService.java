@@ -51,13 +51,11 @@ public class WeatherService {
         String cacheKey = String.format("%.2f,%.2f", lat, lon);
         CachedWeather cached = weatherCache.get(cacheKey);
         if (cached != null && (System.currentTimeMillis() - cached.getTimestamp() < CACHE_DURATION)) {
-            System.out.println("Weather cache hit for: " + cacheKey);
             return cached.getData();
         }
 
         try {
             if (apiUrl == null || apiKey == null) {
-                System.err.println("API configuration is missing, using mock");
                 return createMockWeatherResponse(lat, lon);
             }
 
@@ -130,7 +128,6 @@ public class WeatherService {
         data.setMrf(mrfList);
         
         mock.setWxdata(Collections.singletonList(data));
-        System.out.println("Returning realistic mock weather data for lat=" + lat + ", lon=" + lon);
         return mock;
     }
 }

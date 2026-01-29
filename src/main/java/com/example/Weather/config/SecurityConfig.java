@@ -27,17 +27,17 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        System.out.println("🔧 SecurityConfig: Configuring FilterChain...");
         http
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .csrf(csrf -> csrf.disable())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                     .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                    .requestMatchers("/api/user/register", "/api/user/login", "/api/user/sync").permitAll()
+                    .requestMatchers("/api/user/register", "/api/user/login").permitAll()
                     .requestMatchers("/health").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/api/user/*").permitAll()
-                    .requestMatchers("/api/user/locations/search", "/api/user/locations/reverse").permitAll()
+                    .requestMatchers("/api/user/me", "/api/user/sync").authenticated()
+                    .requestMatchers(HttpMethod.GET, "/api/user/*").authenticated()
+                    .requestMatchers("/api/user/locations/**").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/follows/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/posts/**").permitAll()
                     .requestMatchers(HttpMethod.GET, "/api/comments/**").permitAll()

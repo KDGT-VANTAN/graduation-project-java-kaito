@@ -122,7 +122,15 @@ export const authService = {
         // なければバックエンドから取得
         try {
             const email = session.user.email;
-            const response = await fetch(`${API_BASE_URL}/sync?email=${encodeURIComponent(email)}`);
+            const token = localStorage.getItem('authToken');
+            const headers = {};
+            if (token) {
+                headers['Authorization'] = `Bearer ${token}`;
+            }
+            
+            const response = await fetch(`${API_BASE_URL}/sync?email=${encodeURIComponent(email)}`, {
+                headers: headers
+            });
             if (!response.ok) return null;
 
             const data = await response.json();

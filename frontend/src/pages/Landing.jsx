@@ -74,7 +74,7 @@ function Landing() {
                 <li>
                   <span className="feature-icon">✨</span>
                   <div>
-                    <h4>AIコーデ提案</h4>
+                    <h4>コーデ提案</h4>
                     <p>その日の天気と気温に合わせて、最適な組み合わせを提案。</p>
                   </div>
                 </li>

@@ -77,9 +77,7 @@ public class FollowController {
      */
     @GetMapping("/followers/count")
     public ResponseEntity<Long> getFollowerCount(@RequestParam Long userId) {
-        System.out.println("📊 FollowController: getFollowerCount for userId=" + userId);
         long count = followService.getFollowerCount(userId);
-        System.out.println("📊 FollowController: count=" + count);
         return ResponseEntity.ok(count);
     }
 
@@ -88,9 +86,7 @@ public class FollowController {
      */
     @GetMapping("/following/count")
     public ResponseEntity<Long> getFollowingCount(@RequestParam Long userId) {
-        System.out.println("📊 FollowController: getFollowingCount for userId=" + userId);
         long count = followService.getFollowingCount(userId);
-        System.out.println("📊 FollowController: count=" + count);
         return ResponseEntity.ok(count);
     }
 
