@@ -29,6 +29,7 @@ function Closet() {
     imageUrl: ''
   });
   const [selectedFile, setSelectedFile] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(null);
   const [recommendedOutfit, setRecommendedOutfit] = useState(null);
 
@@ -60,6 +61,7 @@ function Closet() {
 
   const handleAddSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
     try {
       if (selectedFile) {
         const formData = new FormData();
@@ -78,6 +80,8 @@ function Closet() {
     } catch (err) {
       console.error('Failed to add item:', err);
       alert('登録に失敗しました。');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -208,7 +212,9 @@ function Closet() {
                   />
                 </div>
 
-                <button type="submit" className="submit-btn">登録する</button>
+                <button type="submit" className="submit-btn" disabled={isSubmitting}>
+                  {isSubmitting ? '登録中...' : '登録する'}
+                </button>
               </form>
             </div>
           )}

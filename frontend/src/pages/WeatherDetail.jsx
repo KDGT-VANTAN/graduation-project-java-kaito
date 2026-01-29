@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Header from '../components/Header'
+import SideMenu from '../components/SideMenu'
 import { weatherService } from '../services/weatherService'
 import { geocodeService } from '../services/geocodeService'
 import { generateOutfitSets, getScenesForItem, SCENES } from '../utils/outfitGenerator'
@@ -441,6 +442,7 @@ function WeatherDetail() {
   return (
     <div className="weather-detail">
       <Header />
+      <SideMenu />
 
       <div className="detail-container">
         <div className="detail-header">

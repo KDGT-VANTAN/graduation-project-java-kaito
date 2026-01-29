@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
+import SideMenu from '../components/SideMenu';
 import PostCard from '../components/PostCard';
 import { userService } from '../services/userService';
 import { followService } from '../services/followService';
@@ -146,6 +147,7 @@ const UserProfile = () => {
     return (
         <div className="profile-page">
             <Header />
+            <SideMenu />
             <main className="profile-main">
                 <div className="profile-card">
                     <div className="profile-header">

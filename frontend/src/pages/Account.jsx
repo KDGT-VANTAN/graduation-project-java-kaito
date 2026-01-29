@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { authService } from '../services/authService';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
+import SideMenu from '../components/SideMenu';
 import { locationService } from '../services/locationService';
 import LocationMapPicker from '../components/LocationMapPicker';
 import './Account.css';
@@ -163,6 +164,7 @@ const Account = () => {
     return (
         <div className="account-page">
             <Header />
+            <SideMenu />
             <main className="account-main">
                 <div className="account-container">
                     <div className="account-header-section">                        <button 
