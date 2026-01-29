@@ -33,11 +33,6 @@ function Landing() {
               <img src="/logo.png" alt="DayFit Logo" className="logo-image" style={{ width: '40px', height: '40px', borderRadius: '10px' }} />
               <span className="logo-text">DayFit</span>
             </div>
-            <nav className="header-nav">
-              <a href="#features" className="nav-link">機能</a>
-              <a href="#situation" className="nav-link">こんな人におすすめ</a>
-              <a href="#how-it-works" className="nav-link">使い方</a>
-            </nav>
             <div className="header-actions">
               <button className="btn-login" onClick={() => setLoginModalOpen(true)}>ログイン</button>
               <button className="btn-signup" onClick={() => setSignupModalOpen(true)}>新規登録</button>
@@ -63,285 +58,65 @@ function Landing() {
         </div>
       </section>
 
-      {/* こんな人におすすめセクション */}
-      < section className="situation" id="situation" >
+      {/* フィーチャーセクション */}
+      <section className="features-showcase">
         <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">こんな人におすすめ</h2>
-            <p className="section-subtitle">SITUATION</p>
-          </div>
-          <p className="situation-intro">
-            洋服はたくさん持っているはずなのに、今日も着ていく服がない...
-          </p>
-
-          <div className="situation-items">
-            {/* 状況1 */}
-            <div className="situation-item">
-              <div className="situation-before">
-                <div className="illustration-box">
-                  <div className="outfit-figures">
-                    <div className="figure figure-1"></div>
-                    <div className="figure figure-2"></div>
-                    <div className="figure figure-3"></div>
-                  </div>
-                </div>
-                <p className="situation-text">いつも同じようなコーデになってしまう</p>
-              </div>
-              <div className="situation-arrow">→</div>
-              <div className="situation-after">
-                <div className="illustration-box">
-                  <div className="hand-phone-illustration">
-                    <div className="phone-outline"></div>
-                    <div className="outfit-grid-illustration">
-                      <div className="grid-item"></div>
-                      <div className="grid-item"></div>
-                      <div className="grid-item"></div>
-                      <div className="grid-item"></div>
-                      <div className="grid-item"></div>
-                      <div className="grid-item"></div>
-                    </div>
-                    <div className="floating-outfits">
-                      <div className="floating-outfit"></div>
-                      <div className="floating-outfit"></div>
-                      <div className="floating-outfit"></div>
-                    </div>
-                  </div>
-                </div>
-                <p className="situation-text">天気に合わせたコーデを提案してくれるから新しい組み合わせが見つかる</p>
-              </div>
+          <div className="feature-item">
+            <div className="feature-mockup">
+              <img src="/feature-mockup.png" alt="App Mockup" />
             </div>
-
-            {/* 状況2 */}
-            <div className="situation-item">
-              <div className="situation-before">
-                <div className="illustration-box">
-                  <div className="confused-person">
-                    <div className="person-head"></div>
-                    <div className="person-body"></div>
-                    <div className="thought-bubble">?</div>
+            <div className="feature-info">
+              <div className="section-header" style={{ textAlign: 'left', marginBottom: '32px' }}>
+                <h2 className="section-title">毎日の服選びをスマートに</h2>
+                <p className="section-subtitle">FEATURES</p>
+              </div>
+              <ul className="features-list">
+                <li>
+                  <span className="feature-icon">✨</span>
+                  <div>
+                    <h4>AIコーデ提案</h4>
+                    <p>その日の天気と気温に合わせて、最適な組み合わせを提案。</p>
                   </div>
-                  <div className="clothes-rack">
-                    <div className="clothes-item clothes-1"></div>
-                    <div className="clothes-item clothes-2"></div>
-                    <div className="clothes-item clothes-3"></div>
+                </li>
+                <li>
+                  <span className="feature-icon">🧥</span>
+                  <div>
+                    <h4>マイクローゼット</h4>
+                    <p>自分の服を登録して、手持ちのアイテムを賢く管理。</p>
                   </div>
-                </div>
-                <p className="situation-text">天気が悪い日、何を着ていけばいいか分からない</p>
-              </div>
-              <div className="situation-arrow">→</div>
-              <div className="situation-after">
-                <div className="illustration-box">
-                  <div className="hand-phone-illustration">
-                    <div className="phone-outline"></div>
-                    <div className="weather-rain-illustration">🌧️</div>
-                    <div className="outfit-suggestion-illustration">
-                      <div className="suggested-outfit"></div>
-                    </div>
+                </li>
+                <li>
+                  <span className="feature-icon">📱</span>
+                  <div>
+                    <h4>スタイルフィード</h4>
+                    <p>同じ地域やシーンのユーザーの着こなしを参考に。</p>
                   </div>
-                  <div className="happy-person">
-                    <div className="person-head"></div>
-                    <div className="person-body"></div>
-                  </div>
-                </div>
-                <p className="situation-text">天気情報と一緒にコーデが見れるから、その日の服装がすぐ決まる</p>
-              </div>
-            </div>
-
-            {/* 状況3 */}
-            <div className="situation-item">
-              <div className="situation-before">
-                <div className="illustration-box">
-                  <div className="messy-closet">
-                    <div className="closet-item"></div>
-                    <div className="closet-item"></div>
-                    <div className="closet-item"></div>
-                    <div className="closet-item"></div>
-                    <div className="closet-item"></div>
-                  </div>
-                  <div className="confused-person">
-                    <div className="person-head"></div>
-                    <div className="person-body"></div>
-                    <div className="thought-bubble">😰</div>
-                  </div>
-                </div>
-                <p className="situation-text">同じ地域の人がどんなコーデをしているか知りたい</p>
-              </div>
-              <div className="situation-arrow">→</div>
-              <div className="situation-after">
-                <div className="illustration-box">
-                  <div className="hand-phone-illustration">
-                    <div className="phone-outline"></div>
-                    <div className="location-illustration">📍</div>
-                    <div className="community-outfits">
-                      <div className="community-outfit"></div>
-                      <div className="community-outfit"></div>
-                      <div className="community-outfit"></div>
-                    </div>
-                  </div>
-                  <div className="organized-closet">
-                    <div className="closet-item neat"></div>
-                    <div className="closet-item neat"></div>
-                    <div className="closet-item neat"></div>
-                  </div>
-                </div>
-                <p className="situation-text">同じ地域・同じ予定の人のコーデを参考にできる</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section >
-
-      {/* 機能セクション */}
-      < section className="features" id="features" >
-        <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">アプリの特徴</h2>
-            <p className="section-subtitle">FEATURES</p>
-          </div>
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon-illustration">
-                <div className="icon-weather">📍🏠🌟</div>
-              </div>
-              <h3 className="feature-title">マルチ地点の天気</h3>
-              <p className="feature-description">
-                現在地・自宅・お気に入り地点の天気を一目で。服装指数も即座にチェック。
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon-illustration">
-                <div className="icon-outfit">🧥👖✨</div>
-              </div>
-              <h3 className="feature-title">マイクローゼット提案</h3>
-              <p className="feature-description">
-                あなたの持っている服の中から、今の気温に最適な組み合わせをAIが自動提案。
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon-illustration">
-                <div className="icon-search">📸👗</div>
-              </div>
-              <h3 className="feature-title">リアルコーデ共有</h3>
-              <p className="feature-description">
-                同じ地域の人が今日何を着ているかを確認。1日1回の投稿でスタイリングをシェア。
-              </p>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon-illustration">
-                <div className="icon-community">🔖🔍</div>
-              </div>
-              <h3 className="feature-title">シーン別検索</h3>
-              <p className="feature-description">
-                デートやオフィス、アウトドアなど、その日の予定に合わせた着こなしを簡単検索。
-              </p>
-            </div>
-          </div>
-        </div>
-      </section >
-
-      {/* 使い方セクション */}
-      < section className="how-it-works" id="how-it-works" >
-        <div className="container">
-          <div className="section-header">
-            <h2 className="section-title">使い方</h2>
-            <p className="section-subtitle">HOW TO USE</p>
-          </div>
-          <div className="how-it-works-content">
-            <div className="how-it-works-illustration">
-              <div className="clothes-scattered">
-                <div className="scattered-item item-1"></div>
-                <div className="scattered-item item-2"></div>
-                <div className="scattered-item item-3"></div>
-                <div className="scattered-item item-4"></div>
-                <div className="scattered-item item-5"></div>
-              </div>
-              <div className="registration-icons">
-                <div className="reg-icon">📸</div>
-                <div className="reg-icon">🧥</div>
-                <div className="reg-icon">📍</div>
-                <div className="reg-icon">☀️</div>
-                <div className="reg-icon">👫</div>
-              </div>
-            </div>
-            <div className="how-it-works-text">
-              <h3 className="how-it-works-title">毎朝の服選びをスマートに</h3>
-              <p className="how-it-works-description">
-                DayFitはあなたのワードローブと天気を繋ぎます
-              </p>
-              <ul className="how-it-works-list">
-                <li>持っている服を「マイクローゼット」に登録</li>
-                <li>その日の気温に適したコーデの提案を受ける</li>
-                <li>「今日のコーデ」を1タップで手軽に投稿</li>
-                <li>同じ地域のユーザーの着こなしを参考にする</li>
-                <li>予定（シーン）に合わせて最適な服を探す</li>
+                </li>
               </ul>
             </div>
           </div>
         </div>
-      </section >
-
-      {/* CTAセクション */}
-      < section className="cta-section" >
-        <div className="container">
-          <div className="cta-content">
-            <h2 className="cta-title">今すぐ始めませんか？</h2>
-            <p className="cta-description">
-              無料でアカウントを作成して、天気に合わせたおしゃれなコーデを見つけましょう。
-            </p>
-            <div className="cta-buttons">
-              <button className="btn-primary-large" onClick={() => setSignupModalOpen(true)}>
-                <span>無料で始める</span>
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-              <button className="btn-secondary-large" onClick={() => setLoginModalOpen(true)}>
-                <span>ログイン</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section >
+      </section>
 
       {/* フッター */}
-      < footer className="footer" >
+      <footer className="footer">
         <div className="container">
           <div className="footer-content">
             <div className="footer-brand">
               <div className="logo">
-                <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="16" cy="16" r="16" fill="#FF6B9D" />
-                  <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white" />
-                </svg>
+                <img src="/logo.png" alt="DayFit Logo" className="logo-image" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
                 <span className="logo-text">DayFit</span>
               </div>
               <p className="footer-description">
-                天気に合わせたおしゃれなコーデが見つかる
+                その日の天気、そして自分にfitするアプリ
               </p>
-            </div>
-            <div className="footer-links">
-              <div className="footer-column">
-                <h4 className="footer-title">サービス</h4>
-                <a href="#features" className="footer-link">機能</a>
-                <a href="#how-it-works" className="footer-link">使い方</a>
-              </div>
-              <div className="footer-column">
-                <h4 className="footer-title">サポート</h4>
-                <a href="#" className="footer-link">よくある質問</a>
-                <a href="#" className="footer-link">お問い合わせ</a>
-              </div>
-              <div className="footer-column">
-                <h4 className="footer-title">法的事項</h4>
-                <a href="#" className="footer-link">利用規約</a>
-                <a href="#" className="footer-link">プライバシーポリシー</a>
-              </div>
             </div>
           </div>
           <div className="footer-bottom">
-            <p>&copy; 2024 DayFit. All rights reserved.</p>
+            <p>&copy; 2026 DayFit. All rights reserved.</p>
           </div>
         </div>
-      </footer >
+      </footer>
 
       {/* ログインモーダル - LoginModalコンポーネントを使用 */}
       <LoginModal
