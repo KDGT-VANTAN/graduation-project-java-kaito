@@ -55,7 +55,7 @@ function SideMenu() {
               <circle cx="16" cy="16" r="16" fill="#FF6B9D"/>
               <path d="M16 8L18 14L24 15L19 19L20 25L16 22L12 25L13 19L8 15L14 14L16 8Z" fill="white"/>
             </svg>
-            <span className="logo-text">DayFit</span>
+            <span className="logo-text">Dayfit</span>
           </div>
           <button 
             className="side-close" 

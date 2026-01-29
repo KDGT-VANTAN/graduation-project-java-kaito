@@ -30,8 +30,8 @@ function Landing() {
         <div className="container">
           <div className="header-content">
             <div className="logo" onClick={() => navigate('/home')} style={{ cursor: 'pointer' }}>
-              <img src="/logo.png" alt="DayFit Logo" className="logo-image" style={{ width: '40px', height: '40px', borderRadius: '10px' }} />
-              <span className="logo-text">DayFit</span>
+              <img src="/logo.png" alt="Dayfit Logo" className="logo-image" style={{ width: '40px', height: '40px', borderRadius: '10px' }} />
+              <span className="logo-text">Dayfit</span>
             </div>
             <div className="header-actions">
               <button className="btn-login" onClick={() => setLoginModalOpen(true)}>ログイン</button>
@@ -104,8 +104,8 @@ function Landing() {
           <div className="footer-content">
             <div className="footer-brand">
               <div className="logo">
-                <img src="/logo.png" alt="DayFit Logo" className="logo-image" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
-                <span className="logo-text">DayFit</span>
+                <img src="/logo.png" alt="Dayfit Logo" className="logo-image" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
+                <span className="logo-text">Dayfit</span>
               </div>
               <p className="footer-description">
                 その日の天気、そして自分にfitするアプリ
@@ -113,7 +113,7 @@ function Landing() {
             </div>
           </div>
           <div className="footer-bottom">
-            <p>&copy; 2026 DayFit. All rights reserved.</p>
+            <p>&copy; 2026 Dayfit. All rights reserved.</p>
           </div>
         </div>
       </footer>

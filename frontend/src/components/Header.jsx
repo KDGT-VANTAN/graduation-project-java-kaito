@@ -88,8 +88,8 @@ function Header() {
               <span className="hamburger-line"></span>
             </button>
             <div className="logo" onClick={() => navigate('/home')} style={{ cursor: 'pointer' }}>
-              <img src="/logo.png" alt="DayFit Logo" className="logo-image" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
-              <span className="logo-text">DayFit</span>
+              <img src="/logo.png" alt="Dayfit Logo" className="logo-image" style={{ width: '32px', height: '32px', borderRadius: '8px' }} />
+              <span className="logo-text">Dayfit</span>
             </div>
             <nav className="nav">
               <a 
