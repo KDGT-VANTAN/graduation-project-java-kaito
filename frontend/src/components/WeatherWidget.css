@@ -18,12 +18,14 @@
     background: #ffffff;
     border-radius: 20px;
     padding: 24px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); /* 影を薄くして枠を際立たせる */
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    /* 影を薄くして枠を際立たせる */
     color: #2C3E50;
     display: flex;
     flex-direction: column;
     gap: 15px;
-    border: 2px solid #cbd5e1; /* よりはっきりした枠を追加 */
+    border: 2px solid #cbd5e1;
+    /* よりはっきりした枠を追加 */
     transition: all 0.3s ease;
     min-width: 0;
     min-height: 320px;
@@ -37,7 +39,8 @@
         min-height: auto;
         border-radius: 16px;
         gap: 8px;
-        border-width: 1.5px; /* モバイルでは少し細く */
+        border-width: 1.5px;
+        /* モバイルでは少し細く */
     }
 
     .weather-header-standalone {
@@ -103,7 +106,9 @@
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .weather-widget:hover {
@@ -139,6 +144,28 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.card-role-tag {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    color: white;
+    flex-shrink: 0;
+    line-height: normal;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card-role-tag.role-home {
+    background: #FF6B9D;
+}
+
+.card-role-tag.role-fav {
+    background: #94a3b8;
 }
 
 .header-actions-inline {
@@ -263,8 +290,6 @@
     align-items: center;
     justify-content: center;
     padding: 24px;
-}
-    overflow: visible;
 }
 
 .placeholder-content {

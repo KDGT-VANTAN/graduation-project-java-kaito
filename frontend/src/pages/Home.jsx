@@ -77,7 +77,7 @@ function Home() {
       try {
         setLoading(true)
         let data;
-        
+
         if (searchKeyword.trim()) {
           data = await postService.searchPosts(searchKeyword.trim());
           setIsSearching(true);
@@ -89,7 +89,7 @@ function Home() {
             data = await postService.getFeedNewest()
           }
         }
-        
+
         setPosts(data.content || [])
       } catch (error) {
         console.error('投稿取得エラー:', error)
@@ -113,7 +113,7 @@ function Home() {
         async (position) => {
           const lat = position.coords.latitude;
           const lon = position.coords.longitude;
-          
+
           try {
             // 都道府県名を取得
             const prefecture = await geocodeService.getPrefecture(lat, lon);
@@ -203,14 +203,14 @@ function Home() {
                   <circle cx="11" cy="11" r="8"></circle>
                   <path d="m21 21-4.35-4.35"></path>
                 </svg>
-                <input 
-                  type="text" 
-                  placeholder="ユーザー名、場所、詳細で検索..." 
+                <input
+                  type="text"
+                  placeholder="ユーザー名、場所、詳細で検索..."
                   value={searchKeyword}
                   onChange={(e) => setSearchKeyword(e.target.value)}
                   onKeyPress={(e) => {
                     if (e.key === 'Enter') {
-                        // Enterキーでも検索（useEffectが反応する）
+                      // Enterキーでも検索（useEffectが反応する）
                     }
                   }}
                 />
@@ -232,7 +232,7 @@ function Home() {
           <section id="post-section" className="posts-feed" style={{ width: '100%', margin: '0 auto' }}>
             <div className="feed-header">
               <div className="feed-toggle-container">
-                <button 
+                <button
                   className={`feed-toggle-btn ${feedType === 'all' && !isSearching ? 'active' : ''}`}
                   onClick={() => {
                     setFeedType('all');
@@ -241,7 +241,7 @@ function Home() {
                 >
                   みんなのコーデ
                 </button>
-                <button 
+                <button
                   className={`feed-toggle-btn ${feedType === 'following' && !isSearching ? 'active' : ''}`}
                   onClick={() => {
                     setFeedType('following');
@@ -288,9 +288,9 @@ function Home() {
 
       {/* フローティングアクションボタン (常に表示) */}
       <div className="fab-container">
-        {showHint && !hasPostedToday && (
-          <div className="fab-hint">
-            ここから今日のコーデを投稿しよう！
+        {showHint && (
+          <div className={`fab-hint ${hasPostedToday ? 'completed' : ''}`}>
+            {hasPostedToday ? '今日の投稿は終わりです！' : 'ここから今日のコーデを投稿しよう！'}
           </div>
         )}
         <button

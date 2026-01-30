@@ -1,19 +1,26 @@
 // 逆ジオコーディング: 緯度経度から住所を取得
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL 
-  ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations` 
-  : '/api/user/locations';
+import { authService } from './authService';
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL
+    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations`
+    : '/api/user/locations';
 
 export const geocodeService = {
     async reverseGeocode(lat, lon) {
         try {
             // バックエンドのプロキシエンドポイントを使用する
-            const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`);
+            const token = authService.getToken();
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+            const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`, {
+                headers
+            });
 
             if (response.ok) {
                 const data = await response.json();
                 if (data.displayName) return data.displayName;
             }
-            
+
             // バックエンドが失敗した場合は外部への直接フェッチを試みる（フォールバック）
             console.warn('Backend reverse geocode failed, trying external');
             return await this.getExternalAddress(lat, lon);
@@ -41,7 +48,12 @@ export const geocodeService = {
     // 都道府県のみを取得
     async getPrefecture(lat, lon) {
         try {
-            const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`);
+            const token = authService.getToken();
+            const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+
+            const response = await fetch(`${API_BASE_URL}/reverse?lat=${lat}&lon=${lon}`, {
+                headers
+            });
 
             if (!response.ok) {
                 // バックエンドが失敗した場合は外部への直接フェッチを試みる（フォールバック）
@@ -49,10 +61,10 @@ export const geocodeService = {
             }
 
             const data = await response.json();
-            
+
             // 住所文字列から都道府県を抽出 (例: "東京都目黒区碑文谷..." -> "東京都")
             const address = data.formalAddress || data.displayName || '';
-            
+
             // 1. 都道府県名で終わる最初の部分を探す
             const prefMatch = address.match(/[^, ]+(?:東京都|[府道]|(?:京都|大阪)府|.{2,3}県)/);
             if (prefMatch) {

@@ -393,11 +393,21 @@
   border-top: 8px solid #fe8da2;
 }
 
+.fab-hint.completed {
+  background: linear-gradient(135deg, #64748b 0%, #94a3b8 100%);
+  box-shadow: 0 4px 15px rgba(100, 116, 139, 0.4);
+}
+
+.fab-hint.completed::after {
+  border-top-color: #94a3b8;
+}
+
 @keyframes bounceIn {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.9);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -451,21 +461,21 @@
     text-align: center;
   }
 }
-  .posts-grid {
-    grid-template-columns: 1fr;
-  }
 
-  .panel-grid {
-    grid-template-columns: 1fr;
-  }
+.posts-grid {
+  grid-template-columns: 1fr;
+}
 
-  .profile-grid {
-    grid-template-columns: 1fr;
-  }
+.panel-grid {
+  grid-template-columns: 1fr;
+}
 
-  .filter-bar {
-    grid-template-columns: 1fr;
-  }
+.profile-grid {
+  grid-template-columns: 1fr;
+}
+
+.filter-bar {
+  grid-template-columns: 1fr;
 }
 
 /* クローゼットクイックリンク */
@@ -573,4 +583,3 @@
     grid-template-columns: 1fr;
   }
 }
-
