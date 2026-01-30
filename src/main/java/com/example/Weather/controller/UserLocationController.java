@@ -35,8 +35,8 @@ public class UserLocationController {
         if (userId == null)
             return ResponseEntity.status(401).build();
 
-        log.info("Adding location for user {}: name={}, lat={}, lon={}, isPrimary={}", 
-            userId, location.getName(), location.getLatitude(), location.getLongitude(), location.getIsPrimary());
+        log.info("Adding location for user {}: name={}, lat={}, lon={}, isPrimary={}",
+                userId, location.getName(), location.getLatitude(), location.getLongitude(), location.getIsPrimary());
 
         location.setUserId(userId);
 
@@ -46,22 +46,21 @@ public class UserLocationController {
             // 緯度経度から住所を取得
             if (location.getFormalAddress() == null) {
                 GeocodeService.GeocodeResult result = geocodeService.reverseGeocode(
-                    location.getLatitude(), 
-                    location.getLongitude()
-                );
+                        location.getLatitude(),
+                        location.getLongitude());
                 if (result != null) {
-                    log.info("Reverse geocode result: displayName={}, formalAddress={}", 
-                        result.getDisplayName(), result.getFormalAddress());
+                    log.info("Reverse geocode result: displayName={}, formalAddress={}",
+                            result.getDisplayName(), result.getFormalAddress());
                     location.setFormalAddress(result.getFormalAddress());
                     // nameが未設定か、座標形式の場合はdisplayNameを設定
-                    if (location.getName() == null || 
-                        location.getName().trim().isEmpty() || 
-                        location.getName().matches("^-?\\d+\\.\\d+,.*")) {
+                    if (location.getName() == null ||
+                            location.getName().trim().isEmpty() ||
+                            location.getName().matches("^-?\\d+\\.\\d+,.*")) {
                         location.setName(result.getDisplayName());
                     }
                 } else {
-                    log.warn("Reverse geocoding failed for lat={}, lon={}", 
-                        location.getLatitude(), location.getLongitude());
+                    log.warn("Reverse geocoding failed for lat={}, lon={}",
+                            location.getLatitude(), location.getLongitude());
                 }
             }
         } else {
@@ -77,13 +76,12 @@ public class UserLocationController {
             location.setFormalAddress(result.getFormalAddress());
         }
 
-        // もし Primary として登録しようとしているなら、既存の Primary を解除する
+        // もし Primary として登録しようとしているなら、既存の Primary を削除する
         if (Boolean.TRUE.equals(location.getIsPrimary())) {
             List<UserLocation> existing = userLocationRepository.findByUserId(userId);
             for (UserLocation loc : existing) {
                 if (Boolean.TRUE.equals(loc.getIsPrimary())) {
-                    loc.setIsPrimary(false);
-                    userLocationRepository.save(loc);
+                    userLocationRepository.delete(loc);
                 }
             }
         }
@@ -120,7 +118,8 @@ public class UserLocationController {
     }
 
     @GetMapping("/reverse")
-    public ResponseEntity<GeocodeService.GeocodeResult> reverseGeocode(@RequestParam Double lat, @RequestParam Double lon) {
+    public ResponseEntity<GeocodeService.GeocodeResult> reverseGeocode(@RequestParam Double lat,
+            @RequestParam Double lon) {
         GeocodeService.GeocodeResult result = geocodeService.reverseGeocode(lat, lon);
         if (result == null) {
             return ResponseEntity.notFound().build();

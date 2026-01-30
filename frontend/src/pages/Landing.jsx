@@ -45,7 +45,10 @@ function Landing() {
       <section className="hero">
         <div className="container">
           <div className="hero-simple-content">
-            <p className="hero-catchphrase">その日の天気、そして自分にfitするアプリ</p>
+            <div className="hero-catchphrase-wrapper">
+              <p className="hero-catchphrase hero-catchphrase-right">その日の天気、</p>
+              <p className="hero-catchphrase hero-catchphrase-left">そして自分に<span className="tate-chu-yoko">fit</span>するアプリ</p>
+            </div>
             <div className="hero-cta-simple">
               <button className="btn-primary-large" onClick={() => setSignupModalOpen(true)}>
                 <span>無料で始める</span>

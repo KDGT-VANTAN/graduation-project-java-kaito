@@ -41,7 +41,7 @@
 }
 
 .logo-image {
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .logo-text {
@@ -88,7 +88,8 @@
 .hero {
   position: relative;
   width: 100%;
-  height: 70.85vw; /* 1441x1021 の比率 */
+  height: 70.85vw;
+  /* 1441x1021 の比率 */
   max-height: 90vh;
   min-height: 500px;
   background-image: url('/top-visual.png');
@@ -107,13 +108,17 @@
   z-index: 2;
 }
 
+.hero-catchphrase-wrapper {
+  margin-bottom: 40px;
+}
+
 .hero-catchphrase {
   font-size: 32px;
   font-weight: 800;
   color: #2C3E50;
-  margin-bottom: 40px;
   letter-spacing: 0.1em;
   text-shadow: 0 2px 4px rgba(255, 255, 255, 0.5);
+  margin: 0;
 }
 
 .hero-cta-simple {
@@ -243,7 +248,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
   flex-shrink: 0;
 }
 
@@ -298,7 +303,7 @@
   .header-content {
     height: 60px;
   }
-  
+
   .logo {
     font-size: 20px;
   }
@@ -307,32 +312,91 @@
     margin-top: 60px;
     height: 100vw;
     padding-bottom: 40px;
+    align-items: flex-end;
+    /* ボタンを下部に配置 */
+    padding-left: 0;
+    padding-right: 0;
+    position: relative;
+    padding-top: 20px;
+  }
+
+  .hero-simple-content {
+    text-align: center !important;
+    width: 100%;
+    z-index: 2;
+  }
+
+  .hero-catchphrase-wrapper {
+    position: absolute;
+    top: 20px;
+    /* 上部に配置 */
+    left: 50%;
+    transform: translateX(-50%);
+    /* 中央寄せ */
+    display: flex;
+    flex-direction: row-reverse;
+    /* 縦書き（vertical-rl）を右から並べる */
+    gap: 15px;
+    /* 文字列間の間隔 */
+    pointer-events: none;
   }
 
   .hero-catchphrase {
-    font-size: 20px;
-    margin-bottom: 24px;
-    padding: 0 20px;
+    font-size: 16px;
+    /* 小さめ */
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 0;
+    writing-mode: vertical-rl;
+    /* 縦書きを維持 */
+    color: #2C3E50;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+  }
+
+  .tate-chu-yoko {
+    text-combine-upright: all;
+    /* 縦書きの中の横書き */
+    -webkit-text-combine: horizontal;
+    display: inline-block;
+  }
+
+  /* 個別の位置指定は不要なのでリセット */
+  .hero-catchphrase-right,
+  .hero-catchphrase-left {
+    position: static;
+    transform: none;
+    text-align: inherit !important;
   }
 
   .hero-cta-simple {
+    display: flex !important;
     flex-direction: column;
-    align-items: center;
+    align-items: center !important;
     gap: 12px;
+    width: 100%;
+    margin-bottom: 20px;
   }
 
   .btn-primary-large,
   .btn-secondary-large {
-    width: 80%;
-    padding: 12px 24px;
-    font-size: 16px;
+    width: 100%;
+    /* 全幅に変更 */
+    max-width: 180px;
+    /* さらに小さく(220px -> 180px) */
+    padding: 8px 16px;
+    /* さらにスリムに */
+    font-size: 14px;
+    /* フォントも小さく */
+    text-align: center;
+    /* ボタン内のテキストは中央 */
   }
 
   .features-showcase {
     padding: 60px 0;
   }
 
-  .feature-item, .feature-item:nth-child(even) {
+  .feature-item,
+  .feature-item:nth-child(even) {
     flex-direction: column;
     gap: 30px;
     text-align: center;
@@ -803,30 +867,30 @@
     grid-template-columns: 1fr;
     text-align: center;
   }
-  
+
   .hero-illustration {
     order: -1;
   }
-  
+
   .situation-item {
     grid-template-columns: 1fr;
     gap: 24px;
     padding: 32px 20px;
   }
-  
+
   .situation-arrow {
     transform: rotate(90deg);
   }
-  
+
   .how-it-works-content {
     grid-template-columns: 1fr;
   }
-  
+
   .footer-content {
     grid-template-columns: 1fr;
     gap: 40px;
   }
-  
+
   .footer-links {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -896,7 +960,7 @@
   .header-content {
     height: 60px;
   }
-  
+
   .hero {
     padding: 80px 0 40px;
   }
@@ -906,11 +970,11 @@
     line-height: 1.2;
     word-break: keep-all;
   }
-  
+
   .hero-subtitle {
     font-size: 18px;
   }
-  
+
   .hero-description {
     font-size: 14px;
     margin-bottom: 24px;
@@ -986,4 +1050,3 @@
     padding: 20px 0;
   }
 }
-

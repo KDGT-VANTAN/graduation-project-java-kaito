@@ -1,8 +1,8 @@
 import axios from 'axios';
 import { authService } from './authService';
 
-const API_URL = import.meta.env.VITE_API_BASE_URL 
-    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations` 
+const API_URL = import.meta.env.VITE_API_BASE_URL
+    ? `${import.meta.env.VITE_API_BASE_URL}/api/user/locations`
     : 'http://localhost:8080/api/user/locations';
 
 const getAuthHeaders = () => {
@@ -27,13 +27,13 @@ export const locationService = {
 
     // 緯度経度で直接地点を登録（マップから選択した場合）
     addLocationByCoordinates: async (lat, lon, name, isPrimary = false) => {
-        const requestData = { 
+        const requestData = {
             name: name,
             latitude: lat,
             longitude: lon,
-            isPrimary 
+            isPrimary
         };
-        
+
         const response = await axios.post(API_URL, requestData, getAuthHeaders());
         return response.data;
     },
@@ -45,7 +45,8 @@ export const locationService = {
     searchCandidates: async (query) => {
         try {
             const response = await axios.get(`${API_URL}/search`, {
-                params: { query }
+                params: { query },
+                ...getAuthHeaders()
             });
             return response.data || [];
         } catch (err) {
@@ -57,7 +58,8 @@ export const locationService = {
     reverseGeocode: async (lat, lon) => {
         try {
             const response = await axios.get(`${API_URL}/reverse`, {
-                params: { lat, lon }
+                params: { lat, lon },
+                ...getAuthHeaders()
             });
             return response.data;
         } catch (err) {

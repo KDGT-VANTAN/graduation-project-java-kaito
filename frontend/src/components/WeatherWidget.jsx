@@ -30,7 +30,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     const [isManaging, setIsManaging] = useState(false);
     const [manageError, setManageError] = useState('');
     const [manageSuccess, setManageSuccess] = useState('');
-    
+
     // 検索候補の状態
     const [searchCandidates, setSearchCandidates] = useState([]);
     const [showCandidates, setShowCandidates] = useState(false);
@@ -41,7 +41,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
         if (!externalLocations) {
             loadLocations();
         }
-        
+
         // クリーンアップ: コンポーネント削除時にタイムアウトをクリア
         return () => {
             if (searchTimeoutRef.current) {
@@ -100,7 +100,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
             if (role === 'home' && newLocCity.trim()) {
                 locationQuery = `${newLocName}${newLocCity}`;
             }
-            
+
             // home ロールの場合は primary として登録する
             await locationService.addLocation(locationQuery, role === 'home');
             setNewLocName('');
@@ -132,7 +132,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
         }
 
         setSearchLoading(true);
-        
+
         // 300ms のデバウンス
         searchTimeoutRef.current = setTimeout(async () => {
             try {
@@ -161,12 +161,12 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
         setShowMapPicker(false);
         setIsManaging(true);
         setManageError('');
-        
+
         try {
             // 緯度経度と住所を直接送信
             await locationService.addLocationByCoordinates(
-                mapData.lat, 
-                mapData.lon, 
+                mapData.lat,
+                mapData.lon,
                 mapData.address,
                 role === 'home' // isPrimary
             );
@@ -286,8 +286,8 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                                 </div>
                             ) : searchCandidates.length > 0 ? (
                                 searchCandidates.map((candidate, idx) => (
-                                    <div 
-                                        key={idx} 
+                                    <div
+                                        key={idx}
                                         className="candidate-item"
                                         onClick={(e) => {
                                             e.stopPropagation();
@@ -311,8 +311,8 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                 </button>
             </form>
             <div className="or-divider">または</div>
-            <button 
-                className="map-search-btn" 
+            <button
+                className="map-search-btn"
                 onClick={(e) => {
                     e.stopPropagation();
                     setShowMapPicker(true);
@@ -339,16 +339,16 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     const calculatePrecipitationProb = (data, mrfData) => {
         if (!data) return 0;
         if (data.pop !== undefined && data.pop !== -99 && data.pop !== null) return data.pop;
-        
+
         const dailyBasePop = (mrfData && mrfData.pop !== undefined && mrfData.pop !== -99) ? mrfData.pop : 0;
         const prec = data.prec || 0;
         const wx = parseInt(data.wx) || 100;
 
         if (prec > 0) return prec >= 1.0 ? 100 : 90;
-        
+
         const isRain = [102, 106, 202, 203, 206, 207, 208, 300, 301, 302, 303, 308, 309, 310, 311].includes(wx);
         const isSnow = [103, 104, 105, 107, 108, 204, 205, 209, 210, 211, 400, 401, 402, 403, 405, 406, 407, 408, 409].includes(wx);
-        
+
         if (isRain || isSnow) return Math.max(dailyBasePop, 70);
         if ([101, 200, 201].includes(wx) || (wx >= 200 && wx < 300)) return dailyBasePop;
         if (wx === 100) return 0;
@@ -381,10 +381,10 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     // 住所から日本と郵便番号を削除し、順番を逆にして最初・2番目・最後の3つを表示
     const cleanAddress = (address) => {
         if (!address || address === '現在地' || address === '自宅') return address;
-        
+
         // カンマまたは読点で分割
         const parts = address.replace(/、/g, ',').split(',').map(p => p.trim()).filter(p => p);
-        
+
         // 不要な要素を除去
         const filteredParts = parts.filter(p => {
             if (p === '日本' || p === 'Japan') return false;
@@ -396,7 +396,7 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
 
         // 逆順にする（広域 -> 詳細）
         const reversed = [...filteredParts].reverse();
-        
+
         if (reversed.length <= 3) {
             return reversed.join(', ');
         } else {
@@ -470,8 +470,8 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                                                     </div>
                                                 ) : searchCandidates.length > 0 ? (
                                                     searchCandidates.map((candidate, idx) => (
-                                                        <div 
-                                                            key={idx} 
+                                                        <div
+                                                            key={idx}
                                                             className="candidate-item"
                                                             onClick={(e) => {
                                                                 e.stopPropagation();
@@ -496,8 +496,8 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                                 </button>
                             </form>
                             <div className="or-divider-inline">または</div>
-                            <button 
-                                className="map-search-btn-inline" 
+                            <button
+                                className="map-search-btn-inline"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setShowMapPicker(true);
@@ -579,12 +579,17 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
     };
 
     return (
-        <div className={`weather-widget role-${role} ${!selectedLocation && !loading ? 'placeholder-widget' : ''} ${selectedLocation && (loading || !weather) ? 'loading' : ''}`} 
-             onClick={handleWeatherClick} 
-             style={{ cursor: selectedLocation?.lat && selectedLocation?.lon ? 'pointer' : 'default' }}>
-            
+        <div className={`weather-widget role-${role} ${!selectedLocation && !loading ? 'placeholder-widget' : ''} ${selectedLocation && (loading || !weather) ? 'loading' : ''}`}
+            onClick={handleWeatherClick}
+            style={{ cursor: selectedLocation?.lat && selectedLocation?.lon ? 'pointer' : 'default' }}>
+
             <div className="weather-header-standalone">
                 <div className="location-info-main">
+                    {role !== 'gps' && (
+                        <span className={`card-role-tag role-${role}`}>
+                            {role === 'home' ? '自宅' : 'お気に入り'}
+                        </span>
+                    )}
                     <span className="card-name" title={selectedLocation?.formalAddress || selectedLocation?.name}>
                         {cleanAddress(selectedLocation?.formalAddress || selectedLocation?.name) || (role === 'home' ? '自宅' : role === 'gps' ? '現在地' : '登録地点')}
                     </span>
@@ -601,17 +606,17 @@ const WeatherWidget = ({ lon: initialLon, lat: initialLat, locationName: initial
                         </a>
                     )}
                 </div>
-                
+
                 <div className="header-actions-inline">
                     {role === 'fav' && favoriteLocations.length > 1 && (
-                        <button className="fav-cycle-btn-inline" onClick={(e) => {e.stopPropagation(); handleNextFavorite(e);}} title="次の地点へ">
+                        <button className="fav-cycle-btn-inline" onClick={(e) => { e.stopPropagation(); handleNextFavorite(e); }} title="次の地点へ">
                             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                                 <path d="M9 18l6-6-6-6" />
                             </svg>
                         </button>
                     )}
                     {role === 'fav' && (
-                        <button className="manage-mini-btn" onClick={(e) => {e.stopPropagation(); setShowManager(!showManager);}} title="地点設定">
+                        <button className="manage-mini-btn" onClick={(e) => { e.stopPropagation(); setShowManager(!showManager); }} title="地点設定">
                             ⚙️
                         </button>
                     )}
