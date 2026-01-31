@@ -1,0 +1,234 @@
+/* 左サイドメニュー */
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: -320px;
+  width: 320px;
+  height: 100vh;
+  height: 100dvh;
+  background: #FFFFFF;
+  box-shadow: 2px 0 16px rgba(0, 0, 0, 0.1);
+  transition: left 0.3s ease-in-out;
+  z-index: 300;
+  padding: 24px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Firefox */
+}
+
+.side-menu::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}
+
+.side-menu.active {
+  left: 0;
+}
+
+.side-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: env(safe-area-inset-top);
+}
+
+.side-close {
+  background: none;
+  border: 1px solid #E1E8ED;
+  border-radius: 8px;
+  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: 0.2s ease-in-out;
+}
+
+.side-close:hover {
+  background: #F8F9FA;
+  border-color: #FF6B9D;
+}
+
+.side-menu-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+  padding-bottom: 60px; /* 下部に十分な余白を確保してスクロール可能に */
+}
+
+.section-kicker {
+  color: #FF6B9D;
+  font-weight: 700;
+  margin-bottom: 4px;
+  letter-spacing: 1px;
+  font-size: 12px;
+}
+
+.side-links {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  min-height: 48px;
+  border-radius: 12px;
+  background: #F8F9FA;
+  text-decoration: none;
+  color: #2C3E50;
+  font-weight: 600;
+  border: 1px solid #E1E8ED;
+  transition: 0.2s ease-in-out;
+  box-sizing: border-box;
+}
+
+.side-link-icon {
+  font-size: 20px;
+}
+
+.side-link:hover {
+  border-color: #FF6B9D;
+  background: #FFF5F8;
+  color: #FF6B9D;
+  transform: translateX(4px);
+}
+
+.logout-btn {
+  background-color: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+  color: #6c757d !important;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.logout-btn:hover {
+  background-color: #e9ecef !important;
+  color: #dc3545 !important;
+  border-color: #dc3545 !important;
+}
+
+.side-block {
+  padding: 12px;
+  background: #fdfdfd;
+  border-radius: 12px;
+  border: 1px dashed #e1e8ed;
+}
+
+.side-block h4 {
+  margin-bottom: 8px;
+  font-size: 14px;
+  color: #666;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.side-list {
+  list-style: none;
+  padding-left: 0;
+  color: #444;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.side-list li {
+  position: relative;
+  padding-left: 14px;
+}
+
+.side-list li::before {
+  content: "•";
+  position: absolute;
+  left: 0;
+  color: #FF6B9D;
+  font-weight: bold;
+}
+
+.side-cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primary-large {
+  background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+  border: none;
+  color: white;
+  padding: 16px 32px;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: 0.3s ease-in-out;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary-large:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.btn-secondary-large {
+  background: #FFFFFF;
+  border: 2px solid #FF6B9D;
+  color: #FF6B9D;
+  padding: 16px 32px;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.btn-secondary-large:hover {
+  background-color: rgba(255, 107, 157, 0.1);
+  transform: translateY(-4px);
+}
+
+.btn-secondary-large.full {
+  width: 100%;
+}
+
+.side-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+  z-index: 250;
+  cursor: pointer;
+}
+
+.side-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+@media (max-width: 992px) {
+  .side-menu {
+    width: 260px;
+    left: -260px;
+    padding: 20px;
+  }
+}
+

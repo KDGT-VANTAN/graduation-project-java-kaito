@@ -1,0 +1,16 @@
+# Local Development Configuration Example
+# Copy this file to application-local.properties and fill in your actual keys.
+# DO NOT commit application-local.properties to the repository.
+
+SPRING_DATASOURCE_URL=jdbc:postgresql://your-db-host:5432/postgres
+SPRING_DATASOURCE_USERNAME=your-username
+SPRING_DATASOURCE_PASSWORD=your-password
+
+JWT_SECRET=your-local-secret-key-at-least-32-characters
+
+WEATHERNEWS_API_KEY=your-weathernews-api-key
+
+GOOGLE_AI_API_KEY=your-google-ai-api-key
+
+SUPABASE_URL=your-supabase-url
+SUPABASE_KEY=your-supabase-key

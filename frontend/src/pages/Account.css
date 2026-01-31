@@ -1,0 +1,744 @@
+/* Account.css */
+.account-page {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.05) 0%, rgba(78, 205, 196, 0.05) 100%);
+    overflow-x: hidden;
+    width: 100%;
+}
+
+.account-main {
+    padding-top: 2rem;
+    padding-bottom: 60px;
+}
+
+.account-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 24px;
+    width: 100%;
+}
+
+@media (max-width: 480px) {
+    .account-container {
+        padding: 0 16px;
+    }
+}
+
+.account-header-section {
+    margin-bottom: 40px;
+}
+
+.back-to-profile-btn {
+    background: none;
+    border: none;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    margin-bottom: 16px;
+    transition: color 0.2s;
+    display: flex;
+    align-items: center;
+}
+
+.back-to-profile-btn:hover {
+    color: #FF6B9D;
+}
+
+.account-page-title {
+    font-size: 36px;
+    font-weight: 700;
+    background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 8px 0;
+}
+
+.account-page-subtitle {
+    font-size: 16px;
+    color: #64748b;
+    margin: 0;
+}
+
+.account-loading {
+    text-align: center;
+    padding: 60px;
+    color: #64748b;
+    font-size: 16px;
+}
+
+.account-content {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.account-card {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.account-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+}
+
+.account-card-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0 0 24px 0;
+}
+
+.account-card-header .account-card-title {
+    margin: 0;
+}
+
+/* プロフィール画像セクション */
+.account-profile-image-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 32px;
+}
+
+.account-avatar-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    cursor: pointer;
+    background: #f1f5f9;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.account-avatar-wrapper:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.account-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.account-avatar-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    font-weight: 700;
+    color: #94a3b8;
+    background: #e2e8f0;
+}
+
+.account-avatar-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.account-avatar-wrapper:hover .account-avatar-overlay {
+    opacity: 1;
+}
+
+.account-avatar-overlay span {
+    font-size: 24px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.account-avatar-loading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #FF6B9D;
+    font-weight: 700;
+}
+
+.account-avatar-hint {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+.account-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.account-info-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.account-info-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.account-info-value {
+    font-size: 16px;
+    color: #1e293b;
+    font-weight: 500;
+}
+
+.account-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.account-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0; /* Prevent grid items from pushing width */
+}
+
+.account-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    letter-spacing: 0.3px;
+    word-break: break-word;
+}
+
+.account-input {
+    width: 100%;
+    max-width: 100%;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 16px; /* Increased to 16px to prevent iOS auto-zoom and improve legibility */
+    color: #0f172a;
+    background: #fff;
+    transition: all 0.2s ease;
+    font-family: inherit;
+    min-height: 52px; /* Ensure consistent height across input types (text, date, select) */
+    appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    min-width: 0; /* Prevents input from pushing container width */
+}
+
+/* Specific adjustments for date inputs to ensure consistent height and styling */
+input[type="date"].account-input {
+    position: relative;
+    display: block;
+    line-height: inherit;
+    padding: 0 16px; /* Reduced vertical padding for date inputs as they often have internal height */
+    height: 52px;
+}
+
+/* Fix for Safari/iOS where date input value alignment and height can be inconsistent */
+input[type="date"].account-input::-webkit-date-and-time-value {
+    text-align: left;
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+}
+
+/* Fix for Safari/iOS where date input height can be inconsistent */
+input[type="date"].account-input::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    font-size: 18px;
+}
+
+.account-input:disabled {
+    background: #f8fafc;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.account-input:not(:disabled):focus {
+    outline: none;
+    border-color: #FF6B9D;
+    box-shadow: 0 0 0 4px rgba(255, 107, 157, 0.1);
+}
+
+.account-input:placeholder {
+    color: #94a3b8;
+}
+
+select.account-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2364748b'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    background-size: 16px;
+    padding-right: 40px;
+}
+
+.account-edit-btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.account-edit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 107, 157, 0.3);
+}
+
+.account-button-group {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    justify-content: flex-end;
+}
+
+.account-cancel-btn {
+    padding: 14px 28px;
+    background: #fff;
+    color: #64748b;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.account-cancel-btn:hover:not(:disabled) {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.account-submit-btn {
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 14px rgba(255, 107, 157, 0.4);
+}
+
+.account-submit-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 107, 157, 0.5);
+}
+
+.account-submit-btn:disabled,
+.account-cancel-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.account-error {
+    background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+    color: #dc2626;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    border: 1px solid #fecaca;
+}
+
+.account-success {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+    color: #16a34a;
+    padding: 16px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    border: 1px solid #86efac;
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Location Manager Styles */
+.account-card-desc {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.location-add-form {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.location-add-form .account-input {
+    flex: 1;
+}
+
+.location-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.location-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    transition: all 0.2s ease;
+}
+
+.location-item:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+}
+
+.location-item-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: #1e293b;
+}
+
+.location-delete-btn {
+    background: transparent;
+    color: #94a3b8;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.location-delete-btn:hover {
+    color: #ef4444;
+    transform: scale(1.1);
+}
+
+.empty-msg {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 14px;
+    padding: 20px;
+}
+
+/* 登録済み地点セクション */
+.registered-locations-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #64748b;
+    margin: 24px 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.registered-locations-header svg {
+    color: #FF6B9D;
+}
+
+.registered-locations-header span {
+    color: #1e293b;
+}
+
+.location-item.registered {
+    background: linear-gradient(135deg, #fef3f7 0%, #f0fdfa 100%);
+    border: 2px solid #FF6B9D33;
+}
+
+.location-item.registered:hover {
+    background: linear-gradient(135deg, #fce7f3 0%, #ccfbf1 100%);
+    border-color: #FF6B9D66;
+    box-shadow: 0 2px 8px rgba(255, 107, 157, 0.15);
+}
+
+.location-item-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+}
+
+.location-item-icon {
+    color: #FF6B9D;
+    flex-shrink: 0;
+}
+
+.location-item-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.location-item-address {
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.home-location-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.home-location-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+}
+
+.home-location-value {
+    font-size: 16px;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.home-location-meta {
+    display: flex;
+    gap: 12px;
+    font-size: 13px;
+    color: #64748b;
+    margin-top: 8px;
+}
+
+.location-search-container-account {
+    position: relative;
+    flex: 1;
+}
+
+.search-candidates-dropdown-account {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    max-height: 200px;
+    overflow-y: auto;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    width: 100%;
+}
+
+.candidate-item-account {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.candidate-item-account:last-child {
+    border-bottom: none;
+}
+
+.candidate-item-account:hover {
+    background: #f0fdf4;
+}
+
+.candidate-item-account.loading,
+.candidate-item-account.no-results {
+    cursor: default;
+    background: #f8fafc;
+}
+
+.candidate-item-account.loading:hover,
+.candidate-item-account.no-results:hover {
+    background: #f8fafc;
+}
+
+.candidate-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1e293b;
+    margin-bottom: 2px;
+}
+
+.candidate-address {
+    font-size: 12px;
+    color: #94a3b8;
+}
+
+/* 地図ボタンのスタイル */
+.map-search-btn-account {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 12px;
+}
+
+.map-search-btn-account:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);
+}
+
+.map-search-btn-account:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.or-divider-account {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 13px;
+    margin: 12px 0;
+    position: relative;
+}
+
+.or-divider-account::before,
+.or-divider-account::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    width: 42%;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+.or-divider-account::before {
+    left: 0;
+}
+
+.or-divider-account::after {
+    right: 0;
+}
+
+.required-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+    color: white;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 8px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+@media (max-width: 992px) {
+    .account-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .account-main {
+        padding-top: 80px;
+    }
+
+    .account-page-title {
+        font-size: 28px;
+    }
+
+    .account-card {
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .account-button-group {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .account-cancel-btn,
+    .account-submit-btn {
+        width: 100%;
+        padding: 12px 20px;
+        order: 1;
+    }
+    
+    .account-submit-btn {
+        order: 0; /* Save button on top */
+    }
+}
+
+@media (max-width: 480px) {
+    .required-badge {
+        margin-left: 0;
+        margin-top: 4px;
+        display: inline-block;
+    }
+
+    .account-card {
+        padding: 16px;
+    }
+    
+    .account-page-title {
+        font-size: 24px;
+    }
+
+    .account-info-grid {
+        grid-template-columns: 1fr;
+    }
+}

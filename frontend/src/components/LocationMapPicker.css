@@ -1,0 +1,204 @@
+.map-picker-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    padding: 20px;
+}
+
+.map-picker-container {
+    background: white;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 800px;
+    max-height: 90vh;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+    .map-picker-overlay {
+        padding: 10px;
+    }
+    
+    .map-container {
+        height: 350px;
+        min-height: 300px;
+    }
+}
+
+.map-picker-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.map-picker-header h3 {
+    margin: 0;
+    font-size: 1.3rem;
+    color: #333;
+}
+
+.map-picker-header .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.8rem;
+    color: #666;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: background 0.2s;
+}
+
+.map-picker-header .close-btn:hover {
+    background: #f0f0f0;
+}
+
+.map-picker-instructions {
+    padding: 12px 20px;
+    background: #f8f9fa;
+    color: #666;
+    font-size: 0.9rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.map-container {
+    width: 100%;
+    height: 500px; /* 明示的な高さを設定 */
+    min-height: 400px;
+    position: relative;
+    overflow: hidden;
+}
+
+.map-container .leaflet-container {
+    width: 100%;
+    height: 100%;
+    background: #eef2f7;
+    z-index: 1;
+}
+
+.map-container .leaflet-tile {
+    opacity: 1 !important; /* タイルが透明化されるケースを防ぐ */
+}
+
+.map-container .leaflet-pane,
+.map-container .leaflet-pane * {
+    opacity: 1 !important;
+    filter: none !important;
+}
+
+.map-container .leaflet-map-pane {
+    z-index: 1;
+}
+
+.map-picker-info {
+    padding: 12px 20px;
+    background: #f8f9fa;
+    border-top: 1px solid #e0e0e0;
+}
+
+.map-picker-info p {
+    margin: 0;
+    color: #333;
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.location-label {
+    font-weight: 600;
+    color: #666;
+}
+
+.location-address {
+    color: #2c3e50;
+    word-break: break-all;
+}
+
+.loading-text {
+    color: #ff6b6b;
+    font-style: italic;
+}
+}
+
+.map-picker-info p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+.map-picker-actions {
+    display: flex;
+    gap: 12px;
+    padding: 20px;
+    border-top: 1px solid #e0e0e0;
+}
+
+.map-picker-actions button {
+    flex: 1;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+
+.btn-cancel {
+    background: #f0f0f0;
+    color: #666;
+}
+
+.btn-cancel:hover {
+    background: #e0e0e0;
+}
+
+.btn-confirm {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.btn-confirm:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+
+.btn-confirm:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* レスポンシブ対応 */
+@media (max-width: 768px) {
+    .map-picker-overlay {
+        padding: 0;
+    }
+
+    .map-picker-container {
+        max-width: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+
+    .map-container {
+        min-height: 300px;
+    }
+}

@@ -1,0 +1,90 @@
+/* グローバルスタイル */
+.App {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+/* コンテナ */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    max-width: 100%;
+    padding: 0 16px;
+  }
+}
+
+/* ボタンスタイル */
+.btn-primary-large {
+  background: linear-gradient(135deg, #FF6B9D 0%, #4ECDC4 100%);
+  border: none;
+  color: white;
+  padding: 16px 32px;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: 0.3s ease-in-out;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary-large:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.btn-secondary-large {
+  background: #FFFFFF;
+  border: 2px solid #FF6B9D;
+  color: #FF6B9D;
+  padding: 16px 32px;
+  border-radius: 32px;
+  font-weight: 700;
+  font-size: 18px;
+  cursor: pointer;
+  transition: 0.3s ease-in-out;
+}
+
+.btn-secondary-large:hover {
+  background-color: rgba(255, 107, 157, 0.1);
+  transform: translateY(-4px);
+}
+
+.btn-secondary-large.ghost {
+  background: transparent;
+  color: #2C3E50;
+  border: 1px solid #E1E8ED;
+}
+
+.btn-secondary-large.ghost:hover {
+  background: #F8F9FA;
+  border-color: #FF6B9D;
+  color: #FF6B9D;
+}
+
+/* 共通レイアウトユーティリティ */
+.posts-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .posts-feed-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .posts-feed-grid {
+    grid-template-columns: 1fr;
+  }
+}
