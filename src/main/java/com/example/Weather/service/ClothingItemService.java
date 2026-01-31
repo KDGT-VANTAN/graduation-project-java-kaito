@@ -21,7 +21,6 @@ public class ClothingItemService {
 
     private final ClothingItemRepository clothingItemRepository;
     private final UserRepository userRepository;
-    private final AIService aiService;
     private final SupabaseStorageService supabaseStorageService;
 
     public ClothingItemResponse saveItem(Long userId, ClothingItem item) {

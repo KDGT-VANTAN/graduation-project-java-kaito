@@ -12,14 +12,13 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Gemini AIを利用したメッセージ生成および画像解析サービス
+ * Gemini AIを利用したメッセージ生成サービス
  */
 @Slf4j
 @Service
@@ -34,103 +33,6 @@ public class AIService {
 
     @Value("${google.ai.api.url}")
     private String apiUrl;
-
-    /**
-     * 画像を解析して色と詳細説明を取得
-     */
-    public Map<String, String> analyzeImage(byte[] imageBytes, String mimeType) {
-        try {
-            String base64Image = Base64.getEncoder().encodeToString(imageBytes);
-
-            Map<String, Object> requestBody = new HashMap<>();
-            Map<String, Object> content = new HashMap<>();
-            
-            Map<String, String> textPart = new HashMap<>();
-            textPart.put("text", "この衣類画像を解析して、以下のJSON形式でのみ答えてください。説明は日本語で簡潔にお願いします。 " +
-                         "{\"color\": \"主な色\", \"description\": \"アイテムの特徴、素材感、スタイル（カジュアル・フォーマル等）\"}");
-            
-            Map<String, Object> imagePart = new HashMap<>();
-            Map<String, String> inlineData = new HashMap<>();
-            inlineData.put("mime_type", mimeType != null ? mimeType : "image/jpeg");
-            inlineData.put("data", base64Image);
-            imagePart.put("inline_data", inlineData);
-
-            content.put("parts", List.of(textPart, imagePart));
-            requestBody.put("contents", List.of(content));
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
-
-            String urlWithKey = apiUrl + "?key=" + apiKey;
-            
-            log.info("Gemini AIに画像解析リクエストを送信中...");
-            Map<String, Object> response = restTemplate.postForObject(urlWithKey, entity, Map.class);
-            
-            if (response != null) {
-                log.info("Gemini AIからのレスポンスを受信しました");
-                if (response.containsKey("candidates")) {
-                    List<Map<String, Object>> candidates = (List<Map<String, Object>>) response.get("candidates");
-                    if (!candidates.isEmpty()) {
-                        Map<String, Object> candidate = candidates.get(0);
-                        Map<String, Object> responseContent = (Map<String, Object>) candidate.get("content");
-                        List<Map<String, Object>> parts = (List<Map<String, Object>>) responseContent.get("parts");
-                        if (!parts.isEmpty()) {
-                            String jsonResponse = String.valueOf(parts.get(0).get("text")).trim();
-                            log.debug("解析結果の生テキスト: {}", jsonResponse);
-                            return parseJsonResponse(jsonResponse);
-                        }
-                    }
-                }
-                log.warn("Gemini AIのレスポンスに期待されるデータが含まれていません: {}", response);
-            }
-        } catch (org.springframework.web.client.HttpClientErrorException e) {
-            log.error("Gemini APIエラー (HTTP {}): {}", e.getStatusCode(), e.getResponseBodyAsString());
-        } catch (Exception e) {
-            log.error("画像解析中に予期せぬエラーが発生しました", e);
-        }
-        return Map.of("color", "不明", "description", "解析不可");
-    }
-
-    private Map<String, String> parseJsonResponse(String json) {
-        // AIがマークダウン形式(```json ...)で返してくる場合があるため除去
-        String cleaned = json.replaceAll("```json|```", "").trim();
-        Map<String, String> result = new HashMap<>();
-        try {
-            // 簡易的なパース（正規表現だともう少し安全）
-            result.put("color", extractValue(cleaned, "color"));
-            result.put("description", extractValue(cleaned, "description"));
-            
-            log.info("パース結果: color={}, description={}", result.get("color"), result.get("description"));
-        } catch (Exception e) {
-            log.warn("JSONパースに失敗しました: {}", cleaned);
-            result.put("color", "解析失敗");
-            result.put("description", "JSON形式が正しくありませんでした");
-        }
-        return result;
-    }
-
-    private String extractValue(String json, String key) {
-        try {
-            // "key": "value" の形式からvalueを抽出する簡易ロジック
-            String searchKey = "\"" + key + "\"";
-            int keyIndex = json.indexOf(searchKey);
-            if (keyIndex == -1) return "不明";
-
-            int colonIndex = json.indexOf(":", keyIndex);
-            if (colonIndex == -1) return "不明";
-
-            int startQuote = json.indexOf("\"", colonIndex);
-            if (startQuote == -1) return "不明";
-
-            int endQuote = json.indexOf("\"", startQuote + 1);
-            if (endQuote == -1) return "不明";
-
-            return json.substring(startQuote + 1, endQuote);
-        } catch (Exception e) {
-            return "抽出失敗";
-        }
-    }
 
     /**
      * 今日の天気に基づいた服装アドバイスを生成する
