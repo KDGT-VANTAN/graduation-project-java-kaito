@@ -246,11 +246,11 @@ public class PostService {
     }
 
     /**
-     * キーワード検索
+     * キーワード検索 - 今日の投稿のみ
      */
     @Transactional(readOnly = true)
     public Page<PostResponse> searchPosts(String keyword, User user, Pageable pageable) {
-        Page<Post> posts = postRepository.searchByKeyword(keyword, pageable);
+        Page<Post> posts = postRepository.searchByKeyword(keyword, LocalDate.now(), pageable);
         return convertToResponsePage(posts, user);
     }
 

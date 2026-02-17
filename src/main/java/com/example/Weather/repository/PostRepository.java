@@ -82,10 +82,11 @@ public interface PostRepository extends JpaRepository<Post, Long> {
            "ORDER BY p.createdAt DESC")
     Page<Post> findFollowingUsersPostsToday(@Param("user") User user, @Param("postDate") LocalDate postDate, Pageable pageable);
 
-    // キーワード検索（ユーザー名、詳細、場所）
+    // キーワード検索(ユーザー名、詳細、場所) - 今日の投稿のみ
     @Query("SELECT p FROM Post p WHERE " +
+           "p.postDate = :postDate AND (" +
            "(LOWER(p.user.nickname) LIKE LOWER(CONCAT('%', :keyword, '%'))) OR " +
            "(LOWER(p.description) LIKE LOWER(CONCAT('%', :keyword, '%'))) OR " +
-           "(LOWER(p.locationName) LIKE LOWER(CONCAT('%', :keyword, '%')))")
-    Page<Post> searchByKeyword(@Param("keyword") String keyword, Pageable pageable);
+           "(LOWER(p.locationName) LIKE LOWER(CONCAT('%', :keyword, '%'))))")
+    Page<Post> searchByKeyword(@Param("keyword") String keyword, @Param("postDate") LocalDate postDate, Pageable pageable);
 }
